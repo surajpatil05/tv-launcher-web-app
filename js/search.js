@@ -62,4 +62,5 @@ export function setupSearch() {
   input.addEventListener('focus', () => { if (box.childElementCount && input.value.trim().length >= 2) box.hidden = false; });
   $('search').onsubmit = (e) => { e.preventDefault(); clearTimeout(timer); run(); };
   document.addEventListener('click', (e) => { if (!e.target.closest('#search')) close(); });
+  $('search').addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 }

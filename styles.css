@@ -166,6 +166,10 @@ footer { margin: 40px var(--pad) 0; padding-top: 14px; border-top: 1px solid #ff
 
 .player, .video-link { position: absolute; inset: 0; }
 .player { background: #000; overflow: hidden; }
+.player-status { position: absolute; inset: auto 8px 56px; z-index: 2; margin: 0; padding: 6px 10px; border-radius: 8px; background: #000c; color: #fff; font-size: 12px; text-align: center; pointer-events: none; }
+.player.needs-tap iframe { pointer-events: auto; }
+.player.needs-tap .video-link { display: none; }
+.mic.loading { opacity: .5; animation: pulse 1.2s infinite; }
 .player iframe { width: 100%; height: 100%; border: 0; pointer-events: none; }
 .sound { position: absolute; right: 8px; bottom: 8px; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid #ffffff55; border-radius: 50%; background: rgba(0,0,0,.7); }
 .sound svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

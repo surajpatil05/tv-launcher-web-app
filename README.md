@@ -14,7 +14,7 @@ Brave Shields blocks many web ads and trackers, so opening titles and trailers i
 - TV-style layout: platform tabs, app tiles, full-width hero, clock and full screen.
 - New releases per platform: movies from the last 90 days, series with episodes aired in the last 30 days.
 - Top 10, movie and series rows with platform, language, genre and year filters.
-- Voice search where the browser supports it. Brave usually does not; use the keyboard mic.
+- Voice search. Uses the browser's speech service, or an on-device Whisper model where there is none (Brave).
 - Search, details page (cast, rating, seasons, trailer).
 - Queued (with Up next), Currently watching, Watched, Lists and Recently opened.
 - Lists with cover collage, add titles inside a list, one-tap film series import.
@@ -22,20 +22,36 @@ Brave Shields blocks many web ads and trackers, so opening titles and trailers i
 - Settings: hide platforms, default language, autoplay, backup, optional sync.
 - Installable to the home screen. Phone, tablet and desktop layouts.
 
-## Deploy your own copy on Vercel
-The free Hobby plan is enough for personal use.
+## Setup
+You need a free GitHub, Vercel and TMDB account.
 
-1. **Fork** this repository on GitHub (top right, **Fork**).
-2. Sign in at https://vercel.com with your GitHub account.
-3. Click **Add New > Project**, pick your fork and click **Import**. Give Vercel access to the repository if asked.
+### 1. Get your own copy
+Open the repository on GitHub and click **Fork**.
+
+### 2. Host it on Vercel
+1. Sign up at https://vercel.com/signup with **Continue with GitHub** and choose the free Hobby plan.
+2. Click **Add New > Project**.
+3. Find your fork and click **Import**. If it is missing, choose **Adjust GitHub App Permissions** and allow the repository.
 4. Keep the defaults: Framework Preset **Other**, no build command, no output directory, no environment variables.
 5. Click **Deploy**, then open the `.vercel.app` address.
-6. Get a free TMDB credential at https://www.themoviedb.org/settings/api.
-7. In the launcher, open **Settings > TMDB account** and paste the API key or read access token.
-
-The key is stored only in your browser, so enter it once per device. Do not commit it or add it to the code.
 
 Every push to your production branch redeploys. Other branches get preview addresses, which by default require a Vercel login.
+
+### 3. Create a TMDB account and API key
+1. Sign up at https://www.themoviedb.org/signup.
+2. Open the verification email and confirm your address, then log in.
+3. Go to https://www.themoviedb.org/settings/api (profile menu > **Settings** > **API**).
+4. Request a key, choose **Developer** (personal, non-commercial use) and accept the terms.
+5. Fill in the form. For the application URL, use your `.vercel.app` address.
+6. Copy either the **API Key** or the **API Read Access Token**.
+
+### 4. Add the key to the web app
+Open your site, click the gear (**Settings**), paste the value under **TMDB account** and close the dialog.
+
+The key is stored only in your browser, so enter it once per device. Never commit it or add it to the code.
+
+### Voice search
+No key or setup is needed. Allow microphone access when asked. In browsers without a speech service the first use downloads a Whisper model, which is then cached.
 
 ## Run locally
 ```
@@ -62,7 +78,7 @@ Sync is manual. Pull replaces the library on that device. Never use the `service
 | `js/watchlist.js`, `picker.js`, `details.js`, `settings.js` | Pages and dialogs |
 | `js/tmdb.js` | TMDB requests, cached |
 | `js/store.js`, `storage.js`, `sync.js` | Saved data |
-| `js/voice.js` | Voice search |
+| `js/voice.js`, `whisper.js` | Voice search |
 | `js/player.js`, `preview.js` | Trailer player and hover preview |
 | `js/config.js`, `ui.js`, `remote.js` | Platforms, shared UI, arrow keys |
 

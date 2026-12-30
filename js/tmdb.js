@@ -127,10 +127,15 @@ export async function franchiseParts(id) {
     .map((p) => normalise(p, 'movie')));
 }
 
-const pickTrailer = (videos = []) => videos
+// Best first. Several are kept because some videos refuse to play inside other sites.
+const rankTrailers = (videos = []) => videos
   .filter((v) => v.site === 'YouTube' && /trailer|teaser/i.test(v.type))
   .sort((a, b) => Number(b.type === 'Trailer') - Number(a.type === 'Trailer')
-    || (b.published_at || '').localeCompare(a.published_at || ''))[0]?.key;
+    || (b.published_at || '').localeCompare(a.published_at || ''))
+  .map((v) => v.key)
+  .slice(0, 3);
+
+const pickTrailer = (videos) => rankTrailers(videos)[0];
 
 export async function upcomingTrailers() {
   const { results = [] } = await tmdb('/discover/movie', {
@@ -149,9 +154,9 @@ export async function upcomingTrailers() {
   return found.filter(Boolean).slice(0, 10);
 }
 
-export async function trailerFor(item) {
+export async function trailersFor(item) {
   const { results } = await tmdb(`/${item.mediaType}/${item.id}/videos`, { include_video_language: 'en,hi,ta,te,ml,kn,null' });
-  return pickTrailer(results) || null;
+  return rankTrailers(results);
 }
 
 export async function details(item) {

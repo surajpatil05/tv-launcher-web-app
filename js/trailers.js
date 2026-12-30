@@ -1,25 +1,13 @@
 // Upcoming trailers: one muted preview plays at a time; tapping opens YouTube.
 import { settings } from './storage.js';
 import { el, external, shelf, section } from './ui.js';
-import { announce, onOtherPlayer } from './player.js';
+import { createPlayer, announce, onOtherPlayer } from './player.js';
 
 let observer;
 let halt = () => {};
 onOtherPlayer('trailers', () => halt());
 
 const thumb = (id) => el('img', { src: `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`, alt: '', loading: 'lazy' });
-
-function player(id) {
-  const v = encodeURIComponent(id);
-  const frame = el('iframe', {
-    src: `https://www.youtube-nocookie.com/embed/${v}?autoplay=1&mute=1&controls=0&loop=1&playlist=${v}&playsinline=1&rel=0`,
-    allow: 'autoplay; encrypted-media',
-    tabIndex: -1,
-    title: 'Trailer preview',
-  });
-  frame.referrerPolicy = 'strict-origin-when-cross-origin';
-  return frame;
-}
 
 export function renderTrailers(host, items) {
   observer?.disconnect();
@@ -29,10 +17,10 @@ export function renderTrailers(host, items) {
 
   const play = (tile) => {
     if (playing === tile) return;
-    playing?.querySelector('iframe')?.remove();
+    playing?.querySelector('.player')?.remove();
     playing = tile;
     if (tile && settings().autoplay && !document.querySelector('.preview, .is-playing')) {
-      tile.querySelector('.screen').append(player(tile.video));
+      tile.querySelector('.screen').append(createPlayer(tile.video, tile.ariaLabel, { link: false }).node);
       announce('trailers');
     }
   };

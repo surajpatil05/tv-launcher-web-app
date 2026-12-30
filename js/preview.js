@@ -1,5 +1,5 @@
 // Netflix-style expanded card: trailer, platform button and library actions.
-import { trailerFor } from './tmdb.js';
+import { trailersFor } from './tmdb.js';
 import { settings, addRecent } from './storage.js';
 import { el, button, external, services, hrefFor, badges, actionButtons, paint, showDetails } from './ui.js';
 import { createPlayer, announce, onOtherPlayer } from './player.js';
@@ -54,20 +54,20 @@ export async function openPreview(card) {
   paint(node);
   place(node, card);
 
-  const video = await trailerFor(item).catch((e) => { console.debug('trailer lookup failed', e); return null; });
+  const videos = await trailersFor(item).catch((e) => { console.debug('trailer lookup failed', e); return []; });
   if (mine !== ticket) return;
-  if (!video) {
+  if (!videos.length) {
     screen.append(el('p', { className: 'no-trailer', textContent: 'No trailer available' }));
     return;
   }
   if (!settings().autoplay) {
-    screen.append(button('\u25b6 Play trailer', (e) => { e.currentTarget.remove(); start(video); }, { className: 'btn solid center' }));
+    screen.append(button('\u25b6 Play trailer', (e) => { e.currentTarget.remove(); start(videos); }, { className: 'btn solid center' }));
     return;
   }
-  start(video);
+  start(videos);
 
-  function start(id) {
-    const player = createPlayer(id, item.title);
+  function start(ids) {
+    const player = createPlayer(ids, item.title);
     screen.append(player.node, player.sound);
     announce('preview');
   }

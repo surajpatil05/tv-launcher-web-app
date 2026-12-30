@@ -2,7 +2,7 @@
 import { IMG } from './config.js';
 import { addRecent } from './storage.js';
 import { $, el, button, external, services, hrefFor, badges, toast } from './ui.js';
-import { trailerFor } from './tmdb.js';
+import { trailersFor } from './tmdb.js';
 import { createPlayer, announce, onOtherPlayer } from './player.js';
 
 const INTERVAL = 3000;
@@ -18,11 +18,11 @@ function stop() {
 onOtherPlayer('featured', stop);
 
 async function play(slide, item) {
-  const video = await trailerFor(item).catch((e) => { console.debug('trailer lookup failed', e); return null; });
-  if (!video) return toast('No trailer available');
+  const videos = await trailersFor(item).catch((e) => { console.debug('trailer lookup failed', e); return []; });
+  if (!videos.length) return toast('No trailer available');
   announce('featured');
   stop();
-  const player = createPlayer(video, item.title);
+  const player = createPlayer(videos, item.title);
   playing = { slide, player };
   slide.classList.add('is-playing');
   slide.append(player.node, player.sound);
