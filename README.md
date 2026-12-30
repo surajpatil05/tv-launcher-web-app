@@ -1,88 +1,34 @@
 # TV Launcher
 
-A responsive web-based streaming discovery launcher for finding movies and TV shows across supported streaming services, managing a personal watchlist, and organising titles into collections.
-
-## Screenshots
-
-<!-- Add screenshots here when available. -->
-<!-- ![Discover](screenshots/discover.png) -->
-<!-- ![Search](screenshots/search.png) -->
-<!-- ![Watchlist](screenshots/watchlist.png) -->
+A responsive, TV-inspired streaming discovery launcher for Netflix, Prime Video and JioHotstar, with a personal watchlist and collections.
 
 ## Features
+- TV-style wide layout with a centred, live-searching header search bar and no separate Search tab.
+- Search suggestions appear as you type and show matching movies and series.
+- Platform showcase carousel with manually scrollable cards and automatic horizontal rotation.
+- Top 10 popular titles combined across supported streaming platforms.
+- Discover rows for movies and series, with language metadata covering Hindi, English, Tamil, Telugu, Malayalam and Kannada catalogue results.
+- Provider badges, watchlist heart, and a dedicated Currently watching action on each poster.
+- Queued, Currently watching, Watched and Lists library sections.
+- Mark a title watched to move it into Watched and show a clickable toast notification.
+- Create and manage named collections.
+- Responsive desktop, tablet and mobile layout, plus keyboard focus navigation.
 
-- Discover recently released movies and TV shows available in India.
-- Browse Netflix, Prime Video, and JioHotstar listings.
-- Search the TMDB catalogue for movies and TV shows.
-- See streaming provider badges on titles when provider data is available.
-- Add titles to a persistent local watchlist using the heart button.
-- Organise titles into Queued and Watched sections.
-- Mark titles as Up Next, mark them watched, or remove them from the queue.
-- Create named collections and add titles to them later.
-- Responsive layouts for phones, tablets, and desktops.
-- Open a title in a streaming provider's search page in a new tab.
-- Configure your own TMDB API key or API Read Access Token.
+## Setup
+1. Create a TMDB account and request an API credential at https://www.themoviedb.org/settings/api.
+2. Open `index.html` directly or serve the folder with a local static server.
+3. Select **API key**, paste a TMDB API key (v3) or API Read Access Token (v4), and save.
+4. The credential and library are stored in this browser's local storage.
 
-## Getting Started
+## Playback links
+The launcher opens the selected title in the first matching supported provider's official search route in a new tab. TMDB's provider availability data does not reliably include title-specific playback deep links for every provider/title/region. A provider may require a sign-in, subscription, profile selection or one extra title selection. Direct playback is therefore not guaranteed.
 
-### Requirements
-- A modern browser with JavaScript enabled.
-- A TMDB account and API credential.
+## Data limitations
+- Availability is region-specific and can change. Provider data comes from TMDB's JustWatch integration.
+- Currently watching and watched states are manually maintained by the user.
+- Watchlist and collections are stored locally and do not sync between devices. Clearing browser site data can remove them.
+- The displayed Top 10 is ranked by TMDB popularity score across returned supported-provider results, not an official Netflix/Prime/Hotstar chart.
+- Search is backed by TMDB and can return titles from multiple languages; language coverage depends on catalogue results.
 
-### Clone the repository
-```bash
-git clone https://github.com/surajpatil05/tv-launcher-web-app.git
-cd tv-launcher-web-app
-```
-
-Open `index.html` directly, or run a local server such as VS Code Live Server.
-
-### Get a TMDB API credential
-1. Create an account at [TMDB](https://www.themoviedb.org/signup).
-2. Open [TMDB API settings](https://www.themoviedb.org/settings/api).
-3. Request API access and complete the application details.
-4. Copy either the API Key (v3 Auth) or API Read Access Token (v4 Auth).
-
-### Configure the launcher
-1. Open the application in your browser.
-2. Select **API key**.
-3. Paste your TMDB key or read access token and save it.
-4. Refresh the catalogue if needed.
-
-The credential is stored in the browser's local storage. This is a client-side application, so credentials are not secret and should not be committed to source control or shared publicly.
-
-## Using the launcher
-
-- **Discover:** Browse recent movies and shows, or filter by streaming provider.
-- **Search:** Search for a title and view provider availability where TMDB supplies it.
-- **Watchlist:** Use the heart icon to add or remove a title. Queued titles can be marked Up Next, marked watched, or unqueued.
-- **Watched:** Keep a manual record of titles you have completed.
-- **Lists:** Create collections for franchises, trilogies, genres, or any theme. Add saved titles to a collection from Search or Queued.
-- **Open a title:** Selecting a title opens the first matching supported provider's search page in a new tab. Provider catalogues and URLs can change, so the exact title may still need to be selected on that service.
-
-## Data and privacy
-
-Watchlist items and collections are stored locally in your browser using `localStorage`. They do not currently sync between devices. Clearing browser site data can remove this information, so an export/import backup feature is a useful future enhancement.
-
-Streaming availability is region-specific and supplied by TMDB's JustWatch integration. Availability can change and may require a separate subscription.
-
-## Technology
-
-- HTML5
-- CSS3
-- Vanilla JavaScript
-- TMDB API
-
-## Roadmap
-
-- Export/import and cloud synchronisation for the personal library.
-- Rich title details, genres, ratings, and sorting.
-- More providers and more reliable deep links where available.
-- Improved TV remote navigation and accessibility.
-- Better offline, loading, and API error handling.
-
-## Credits and disclaimer
-
-This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data is provided through TMDB's JustWatch integration. This is an independent project and is not affiliated with Netflix, Amazon Prime Video, or JioHotstar.
-
-See [LICENSE](LICENSE) for license information.
+## Technology and attribution
+Vanilla HTML, CSS and JavaScript with the TMDB API. Streaming availability data by JustWatch. This product uses the TMDB API but is not endorsed or certified by TMDB.
