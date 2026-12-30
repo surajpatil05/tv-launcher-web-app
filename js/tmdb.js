@@ -48,7 +48,20 @@ const isoDate = (offsetDays = 0) => new Date(Date.now() + offsetDays * 864e5).to
 
 export const genres = async (type) => (await tmdb(`/genre/${type}/list`)).genres || [];
 
-export async function discover(service, type, { sort = 'popularity', language = '', genre = '', year = '' } = {}) {
+// TMDB has no "added to platform" date, so "fresh" means recently released or aired.
+const MOVIE_WINDOW_DAYS = 90;
+const SERIES_WINDOW_DAYS = 30;
+const SOAP_NEWS_TALK = '10766,10763,10767';
+
+function freshParams(type) {
+  if (type === 'movie') {
+    return { 'primary_release_date.gte': isoDate(-MOVIE_WINDOW_DAYS), 'primary_release_date.lte': isoDate() };
+  }
+  // air_date matches episodes, so new seasons of older series are included.
+  return { 'air_date.gte': isoDate(-SERIES_WINDOW_DAYS), 'air_date.lte': isoDate(), without_genres: SOAP_NEWS_TALK };
+}
+
+export async function discover(service, type, { fresh = false, language = '', genre = '', year = '' } = {}) {
   const { results: providers = [] } = await tmdb(`/watch/providers/${type}`, { watch_region: REGION });
   const ids = providers.filter((p) => service.match.test(p.provider_name)).map((p) => p.provider_id);
   if (!ids.length) return [];
@@ -62,12 +75,12 @@ export async function discover(service, type, { sort = 'popularity', language = 
     watch_region: REGION,
     with_watch_providers: ids.join('|'),
     with_watch_monetization_types: 'flatrate|free|ads',
-    sort_by: sort === 'date' ? `${dateField}.desc` : 'popularity.desc',
-    [`${dateField}.lte`]: isoDate(),
+    sort_by: 'popularity.desc',
+    ...(fresh ? freshParams(type) : { [`${dateField}.lte`]: isoDate() }),
     [type === 'movie' ? 'primary_release_year' : 'first_air_date_year']: year,
     with_original_language: language,
     with_genres: genreId,
-    'vote_count.gte': language || year ? 1 : 5,
+    'vote_count.gte': fresh ? 0 : language || year ? 1 : 5,
   });
   return results.map((r) => normalise(r, type, [service.label]));
 }

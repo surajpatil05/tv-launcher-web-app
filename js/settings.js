@@ -20,7 +20,7 @@ export function showSettings(reload) {
       saveSettings({ hidden: box.checked ? hidden : [...hidden, s.id] });
       changed = true;
     };
-    return el('label', { className: 'check' }, box, s.label);
+    return el('label', { className: `pill ${s.id}` }, box, el('span', { textContent: s.label }));
   });
 
   const language = el('select', { ariaLabel: 'Default language' }, el('option', { value: '', textContent: 'All languages' }),
@@ -28,7 +28,7 @@ export function showSettings(reload) {
   language.value = current.language;
   language.onchange = () => { saveSettings({ language: language.value }); changed = true; };
 
-  const autoplay = el('input', { type: 'checkbox', checked: current.autoplay });
+  const autoplay = el('input', { type: 'checkbox', className: 'switch', checked: current.autoplay });
   autoplay.onchange = () => { saveSettings({ autoplay: autoplay.checked }); changed = true; };
 
   const file = el('input', { type: 'file', accept: 'application/json', hidden: true });
@@ -54,28 +54,33 @@ export function showSettings(reload) {
   const password = field('Password (not stored)', '', 'password');
   const creds = () => ({ url: url.value.trim(), anonKey: anonKey.value.trim(), email: email.value.trim(), password: password.value });
 
+  const group = (title, ...children) => el('section', { className: 'group' }, el('h3', { textContent: title }), ...children);
+  const setting = (label, hint, control) => el('label', { className: 'setting' },
+    el('span', {}, el('strong', { textContent: label }), el('small', { textContent: hint })), control);
+
   const node = dialog('settings', el('h2', { textContent: 'Settings' }),
+    group('Your platforms', el('div', { className: 'pills' }, ...platforms)),
+    group('Playback and discovery',
+      setting('Default language', 'Used on the home screen', language),
+      setting('Trailer previews', 'Autoplay muted', autoplay)),
+    group('TMDB account', key,
+      external('https://www.themoviedb.org/settings/api', { textContent: 'Get a free key' })),
+    group('Backup',
+      el('div', { className: 'toolbar' }, button('Export', download, { className: 'btn' }), button('Import', () => file.click(), { className: 'btn' }), file),
+      el('details', {}, el('summary', { textContent: 'Sync between devices (optional)' }),
+        url, anonKey, email, password,
+        el('div', { className: 'toolbar' },
+          button('Push this device', async () => {
+            try { await sync.push(creds(), JSON.parse(store.exportData())); toast('Pushed to cloud'); } catch (e) { fail(e); }
+          }, { className: 'btn' }),
+          button('Pull from cloud', async () => {
+            if (!window.confirm('Replace the library on this device with the cloud copy?')) return;
+            try { store.replace(await sync.pull(creds())); toast('Pulled from cloud'); } catch (e) { fail(e); }
+          }, { className: 'btn' })))),
     el('div', { className: 'tip' },
       el('strong', { textContent: 'Recommended browser: Brave' }),
       el('p', { textContent: 'Brave Shields blocks many ads and trackers. Ads built into a video stream can still appear.' }),
-      external('https://brave.com/download/', { textContent: 'Get Brave' })),
-    el('h3', { textContent: 'TMDB credential' }), key,
-    external('https://www.themoviedb.org/settings/api', { textContent: 'Get a free key' }),
-    el('h3', { textContent: 'Platforms' }), el('div', { className: 'toolbar' }, ...platforms),
-    el('h3', { textContent: 'Default language' }), language,
-    el('label', { className: 'check' }, autoplay, 'Autoplay trailer previews (muted)'),
-    el('h3', { textContent: 'Backup' }),
-    el('div', { className: 'toolbar' }, button('Export', download, { className: 'btn' }), button('Import', () => file.click(), { className: 'btn' }), file),
-    el('h3', { textContent: 'Sync between devices (optional)' }),
-    url, anonKey, email, password,
-    el('div', { className: 'toolbar' },
-      button('Push this device', async () => {
-        try { await sync.push(creds(), JSON.parse(store.exportData())); toast('Pushed to cloud'); } catch (e) { fail(e); }
-      }, { className: 'btn' }),
-      button('Pull from cloud', async () => {
-        if (!window.confirm('Replace the library on this device with the cloud copy?')) return;
-        try { store.replace(await sync.pull(creds())); toast('Pulled from cloud'); } catch (e) { fail(e); }
-      }, { className: 'btn' })));
+      external('https://brave.com/download/', { textContent: 'Get Brave' })));
   node.onclose = () => {
     node.remove();
     if (changed) reload();

@@ -21,11 +21,18 @@ export function renderCurrent() {
 async function renderRows() {
   const mine = ++rowTicket;
   const chosen = enabled().filter((s) => filters.service === 'all' || s.id === filters.service);
-  const jobs = chosen.flatMap((service) => ['movie', 'tv'].map(async (type) => ({
-    label: `${type === 'movie' ? 'Movies' : 'Series'} on ${service.label}`,
+  const fresh = chosen.map(async (service) => ({
+    label: `New releases on ${service.label}`,
+    service,
+    items: await newOn(service, filters),
+  }));
+  const popular = chosen.flatMap((service) => ['movie', 'tv'].map(async (type) => ({
+    label: `Popular ${type === 'movie' ? 'movies' : 'series'} on ${service.label}`,
     service,
     items: await discover(service, type, filters),
   })));
+  // A year filter asks for older titles, so the new-release rows are left out.
+  const jobs = filters.year ? popular : [...fresh, ...popular];
   const rows = ok(await Promise.allSettled(jobs)).filter((r) => r.items?.length);
   if (mine !== rowTicket) return;
   $('rows').replaceChildren(...(rows.length
@@ -52,8 +59,16 @@ async function renderFilters() {
 
 const chosen = () => enabled().filter((s) => filters.service === 'all' || s.id === filters.service);
 
-const byService = async (sort, type, language) =>
-  merge(ok(await Promise.allSettled(chosen().map((s) => discover(s, type, { sort, language })))));
+const byPopularity = (a, b) => b.popularity - a.popularity;
+
+async function newOn(service, { language = '', genre = '' } = {}) {
+  const results = await Promise.allSettled(['movie', 'tv']
+    .map((type) => discover(service, type, { fresh: true, language, genre })));
+  return ok(results).sort(byPopularity);
+}
+
+const newEverywhere = async (language) =>
+  merge(ok(await Promise.allSettled(chosen().map((s) => newOn(s, { language }))))).sort(byPopularity);
 
 // Platform tabs in the top bar filter the whole home screen.
 export function renderPlatformTabs(onSelect) {
@@ -81,15 +96,14 @@ export async function renderHome() {
   const { language } = filters;
   renderCurrent();
   renderApps();
-  $('goldmines').hidden = !['all', 'youtube'].includes(filters.service);
 
-  const featured = byService('date', 'movie', language).then((items) => current() && renderFeatured(
-    items.filter((i) => i.backdrop).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10)));
+  const latest = newEverywhere(language);
+  const featured = latest.then((items) => current() && renderFeatured(items.filter((i) => i.backdrop).slice(0, 10)));
 
-  const top = byService('popularity', 'movie', language).then((items) => {
+  const top = latest.then((items) => {
     if (!current()) return;
-    const ten = items.sort((a, b) => b.popularity - a.popularity).slice(0, 10);
-    $('top10').replaceChildren(...(ten.length ? [section('Top 10 to watch', shelf(ten.map((item, i) =>
+    const ten = items.slice(0, 10);
+    $('top10').replaceChildren(...(ten.length ? [section('Top 10 new right now', shelf(ten.map((item, i) =>
       el('div', { className: 'ranked' }, el('span', { className: 'rank', textContent: String(i + 1) }), card(item))), 'row'))] : []));
   });
 

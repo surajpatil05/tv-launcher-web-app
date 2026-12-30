@@ -26,8 +26,6 @@ export const SERVICES = [
     url: (t) => `https://www.mxplayer.in/search?q=${q(t)}` },
 ];
 
-export const GOLDMINES_URL = 'https://www.youtube.com/@goldminestelefilms';
-
 export const LANGUAGES = [
   ['hi', 'Hindi'], ['en', 'English'], ['ta', 'Tamil'], ['te', 'Telugu'], ['ml', 'Malayalam'], ['kn', 'Kannada'],
 ];

@@ -13,22 +13,27 @@
 </head>
 <body>
   <header class="app-header">
-    <a class="brand" href="#" id="brand" aria-label="TV Launcher home">TV<span>+</span></a>
-    <div id="platform-tabs" class="platform-tabs" aria-label="Platforms"></div>
+    <div class="head-left">
+      <a class="brand" href="#" id="brand" aria-label="TV Launcher home">TV<span>+</span></a>
+      <div id="platform-tabs" class="platform-tabs" aria-label="Platforms"></div>
+    </div>
     <form id="search" class="search" role="search">
-      <input id="search-input" type="search" placeholder="Search" autocomplete="off" aria-label="Search movies and series">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Search movies and series" autocomplete="off" aria-label="Search movies and series">
+      <button id="mic" class="mic" type="button" aria-label="Search by voice" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></button>
       <div id="suggestions" class="suggestions" hidden></div>
     </form>
+    <div class="head-right">
     <nav aria-label="Main navigation">
-      <button class="nav-tab active" data-view="home" type="button">Home</button>
       <button class="nav-tab" data-view="watchlist" type="button">Watchlist <span id="queue-count">0</span></button>
     </nav>
     <div class="actions">
       <button id="refresh" class="round" type="button" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.3M4 13a8 8 0 0 0 14.3 4.3"/><path d="M5 2.500v4.700h4.700M19 21.500v-4.700h-4.700"/></svg></button>
       <button id="fullscreen" class="round" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
-      <button id="settings" class="round" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900 7 7M17 17l2.100 2.100M19.100 4.900 17 7M7 17l-2.100 2.100"/></svg></button>
+      <button id="settings" class="round" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
     <time id="clock" class="clock"></time>
+    </div>
   </header>
 
   <p id="status" class="status" role="status" aria-live="polite"></p>
@@ -42,11 +47,10 @@
       <div id="top10"></div>
       <div id="filters" class="toolbar filters" aria-label="Filters"></div>
       <div id="rows"></div>
-      <div id="goldmines"></div>
     </div>
     <div id="view-watchlist" class="view" hidden>
-      <h1>Watchlist</h1>
-      <div id="watch-tabs" class="toolbar" aria-label="Library sections"></div>
+      <div class="page-head"><h1>My library</h1><p id="watch-summary"></p></div>
+      <div id="watch-tabs" class="segments" aria-label="Library sections"></div>
       <div id="watch-content"></div>
     </div>
   </main>

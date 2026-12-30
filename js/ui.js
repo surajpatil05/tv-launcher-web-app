@@ -63,7 +63,7 @@ export function toast(message, tab) {
 }
 
 export function dialog(className, ...children) {
-  const node = el('dialog', { className }, button('Close', () => node.close(), { className: 'btn close' }), ...children);
+  const node = el('dialog', { className }, button('\u2715', () => node.close(), { className: 'close', ariaLabel: 'Close' }), ...children);
   node.onclose = () => node.remove();
   document.body.append(node);
   node.showModal();
@@ -73,7 +73,7 @@ export function dialog(className, ...children) {
 let openDetails = () => {};
 export const onDetails = (fn) => { openDetails = fn; };
 
-function heart(item) {
+export function toggleQueue(item) {
   const status = store.statusOf(item);
   // Watching and watched records are never deleted from here.
   if (status === 'watching' || status === 'watched') return toast(`Already in ${status === 'watched' ? 'Watched' : 'Currently watching'}`, status);
@@ -81,7 +81,7 @@ function heart(item) {
   return status ? toast('Removed from queue') : toast(`Queued ${item.title}`, 'queued');
 }
 
-function watching(item) {
+export function toggleWatching(item) {
   const on = store.statusOf(item) === 'watching';
   store.setStatus(item, on ? 'queued' : 'watching');
   toast(on ? 'Moved back to Queued' : 'Currently watching', on ? 'queued' : 'watching');
@@ -112,8 +112,8 @@ export function paint(node) {
 }
 
 export const actionButtons = (item) => [
-  button('', () => heart(item), { className: 'icon heart' }),
-  button('', () => watching(item), { className: 'icon eye' }),
+  button('', () => toggleQueue(item), { className: 'icon heart' }),
+  button('', () => toggleWatching(item), { className: 'icon eye' }),
   button('', () => watched(item), { className: 'icon seen' }),
 ];
 
