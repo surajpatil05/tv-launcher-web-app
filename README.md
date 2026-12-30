@@ -4,6 +4,19 @@ A TV-style discovery launcher for Netflix, Prime Video, JioHotstar, Apple TV, Yo
 
 Live: https://tv-launcher-web.vercel.app
 
+## Screenshots
+Demo data: the titles and artwork are made up.
+
+![Home screen with the featured banner and app tiles](docs/screenshots/home.jpg)
+
+| Search with quick actions | Watchlist |
+| --- | --- |
+| ![Search results with Watchlist and Watching buttons](docs/screenshots/search.jpg) | ![Library with the Up next row](docs/screenshots/watchlist.jpg) |
+
+| Settings | Phone |
+| --- | --- |
+| ![Settings dialog](docs/screenshots/settings.jpg) | <img src="docs/screenshots/mobile.jpg" alt="Home screen on a phone" width="260"> |
+
 ## Recommended browser: Brave
 Brave Shields blocks many web ads and trackers, so opening titles and trailers is cleaner. It is not a guarantee: ads inserted into the video stream by a service, including ad-supported plans, can still appear.
 
