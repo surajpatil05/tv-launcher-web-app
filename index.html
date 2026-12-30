@@ -6,71 +6,48 @@
   <meta name="theme-color" content="#080a0f">
   <meta name="description" content="A TV-style streaming launcher for discovering movies and shows and managing your watchlist.">
   <title>TV Launcher</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="app-header">
-    <a class="brand" href="#" id="brand-home" aria-label="TV Launcher home">TV<span>+</span></a>
-    <form id="global-search" class="global-search" role="search">
-      <span aria-hidden="true">⌕</span>
-      <input id="search-input" type="search" placeholder="Search movies, shows, actors..." autocomplete="off" aria-label="Search movies and TV shows">
-      <kbd>ENTER</kbd>
-      <div id="search-suggestions" class="search-suggestions" hidden></div>
+    <a class="brand" href="#" id="brand" aria-label="TV Launcher home">TV<span>+</span></a>
+    <form id="search" class="search" role="search">
+      <input id="search-input" type="search" placeholder="Search movies and series" autocomplete="off" aria-label="Search movies and series">
+      <div id="suggestions" class="suggestions" hidden></div>
     </form>
-    <nav class="main-nav" aria-label="Main navigation">
+    <nav aria-label="Main navigation">
       <button class="nav-tab active" data-view="home" type="button">Home</button>
-      <button class="nav-tab" data-view="watchlist" type="button">Watchlist <span id="queue-count" class="count">0</span></button>
+      <button class="nav-tab" data-view="watchlist" type="button">Watchlist <span id="queue-count">0</span></button>
     </nav>
-    <div class="header-actions">
-      <button id="refresh" class="icon-button" type="button" title="Refresh catalogue">↻</button>
-      <div class="settings-wrap"><button id="settings" class="icon-button menu-trigger" type="button" aria-label="More options" aria-expanded="false">⋮</button><div id="settings-menu" class="settings-menu" hidden><button id="settings-api" type="button">TMDB API key</button></div></div>
+    <div class="actions">
+      <button id="refresh" class="btn square" type="button" aria-label="Refresh">&#8635;</button>
+      <button id="settings" class="btn square" type="button" aria-label="Settings">&#9881;</button>
     </div>
   </header>
 
-  <form id="setup" class="setup-panel" hidden>
-    <label for="key">TMDB API key or read access token</label>
-    <input id="key" type="password" autocomplete="off" required>
-    <button class="primary-button" type="submit">Save key</button>
-    <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer">Get a free key</a>
-    <p>Your credential is stored locally in this browser.</p>
-  </form>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 
   <main>
-    <section id="view-home" class="view">
-      <section id="hero" class="hero" hidden></section>
-      <section id="currently-section" class="content-section" hidden>
-        <div class="row-heading"><div><p class="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h2>Currently watching</h2></div></div>
-        <div id="currently-row" class="poster-row"></div>
-      </section>
-      <section class="platform-showcase">
-        <div class="row-heading"><div><p class="eyebrow">STREAMING NOW</p><h2>Explore platforms</h2></div><div class="carousel-controls"><button id="platform-prev" class="round-control" type="button" aria-label="Previous platform">‹</button><button id="platform-next" class="round-control" type="button" aria-label="Next platform">›</button></div></div>
-        <div id="platform-carousel" class="platform-carousel"></div>
-      </section>
-      <section id="top10-section" class="content-section">
-        <div class="row-heading"><div><p class="eyebrow">POPULAR ACROSS YOUR SERVICES</p><h2>Top 10 to watch</h2></div></div>
-        <div id="top10-row" class="ranked-row"></div>
-      </section>
-      <div class="section-heading">
-        <div><p class="eyebrow">DISCOVER SOMETHING NEW</p><h1>Movies &amp; series</h1><p class="subheading">Explore Hindi, English, Tamil, Telugu, Malayalam and Kannada titles.</p></div>
-        <div id="provider-tabs" class="provider-tabs" aria-label="Filter by streaming platform"></div>
-      </div>
+    <div id="view-home" class="view">
+      <section id="featured" class="featured" hidden aria-label="Featured for you"></section>
+      <div id="current"></div>
+      <div id="trailers"></div>
+      <div id="top10"></div>
+      <div id="filters" class="toolbar filters" aria-label="Filters"></div>
       <div id="rows"></div>
-    </section>
-
-    <section id="view-watchlist" class="view" hidden>
-      <div class="page-heading"><p class="eyebrow">YOUR PERSONAL LIBRARY</p><h1>Watchlist</h1><p>Keep your queue, currently watching titles and completed shows in one place.</p></div>
-      <div class="watch-tabs" role="tablist" aria-label="Library sections">
-        <button class="watch-tab active" data-watch-tab="queued" type="button">Queued <span id="queued-count">0</span></button>
-        <button class="watch-tab" data-watch-tab="watching" type="button">Currently watching <span id="watching-count">0</span></button>
-        <button class="watch-tab" data-watch-tab="watched" type="button">Watched <span id="watched-count">0</span></button>
-        <button class="watch-tab" data-watch-tab="lists" type="button">Lists <span id="lists-count">0</span></button>
-      </div>
+      <div id="goldmines"></div>
+    </div>
+    <div id="view-watchlist" class="view" hidden>
+      <h1>Watchlist</h1>
+      <div id="watch-tabs" class="toolbar" aria-label="Library sections"></div>
       <div id="watch-content"></div>
-    </section>
+    </div>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <footer>Streaming availability data by JustWatch. This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
-  <script src="app.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
