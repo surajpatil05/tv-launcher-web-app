@@ -61,9 +61,13 @@ function freshParams(type) {
   return { 'air_date.gte': isoDate(-SERIES_WINDOW_DAYS), 'air_date.lte': isoDate(), without_genres: SOAP_NEWS_TALK };
 }
 
+async function providerIds(service, type) {
+  const { results = [] } = await tmdb(`/watch/providers/${type}`, { watch_region: REGION });
+  return results.filter((p) => service.match.test(p.provider_name)).map((p) => p.provider_id);
+}
+
 export async function discover(service, type, { fresh = false, language = '', genre = '', year = '' } = {}) {
-  const { results: providers = [] } = await tmdb(`/watch/providers/${type}`, { watch_region: REGION });
-  const ids = providers.filter((p) => service.match.test(p.provider_name)).map((p) => p.provider_id);
+  const ids = await providerIds(service, type);
   if (!ids.length) return [];
   const dateField = type === 'movie' ? 'primary_release_date' : 'first_air_date';
   let genreId = '';
@@ -83,6 +87,43 @@ export async function discover(service, type, { fresh = false, language = '', ge
     'vote_count.gte': fresh ? 0 : language || year ? 1 : 5,
   });
   return results.map((r) => normalise(r, type, [service.label]));
+}
+
+const EROTIC_KEYWORDS = ['erotic movie', 'erotica', 'erotic thriller', 'erotic drama', 'erotic romance', 'eroticism'];
+// Anything about minors is excluded from the 18+ row, along with animation and family content.
+const MINOR_KEYWORDS = ['teenager', 'teenage girl', 'teenage boy', 'teen movie', 'teenage love', 'teenage sexuality',
+  'high school', 'high school student', 'schoolgirl', 'coming of age', 'child', 'childhood', 'underage', 'lolita', 'pedophilia', 'anime'];
+const MINOR_TEXT = /\b(child|children|teen|teens|teenage|teenager|school ?(girl|boy)|high school|minor|underage|([1-9]|1[0-7])[- ]year[- ]old)\b/i;
+const NOT_FOR_ADULT_ROW = '16,10751,10762';
+
+// Keyword ids are looked up by exact name, so none are hard coded.
+async function keywordIds(names) {
+  const found = await Promise.all(names.map(async (name) => {
+    const { results = [] } = await tmdb('/search/keyword', { query: name });
+    return results.find((k) => k.name.toLowerCase() === name)?.id;
+  }));
+  return found.filter(Boolean);
+}
+
+// A failed exclusion lookup rejects the whole request, so the row never shows unfiltered.
+export async function discoverErotic(service, type, language = '') {
+  const [ids, include, exclude] = await Promise.all([
+    providerIds(service, type), keywordIds(EROTIC_KEYWORDS), keywordIds(MINOR_KEYWORDS)]);
+  if (!ids.length || !include.length || !exclude.length) return [];
+  const { results = [] } = await tmdb(`/discover/${type}`, {
+    watch_region: REGION,
+    with_watch_providers: ids.join('|'),
+    with_watch_monetization_types: 'flatrate|free|ads',
+    with_keywords: include.join('|'),
+    without_keywords: exclude.join(','),
+    without_genres: NOT_FOR_ADULT_ROW,
+    with_original_language: language,
+    include_adult: false,
+    sort_by: 'popularity.desc',
+  });
+  return results
+    .filter((r) => !r.adult && !MINOR_TEXT.test(`${r.title || r.name} ${r.overview}`))
+    .map((r) => normalise(r, type, [service.label]));
 }
 
 // One entry per title, carrying every platform it appeared under.

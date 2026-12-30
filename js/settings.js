@@ -31,6 +31,16 @@ export function showSettings(reload) {
   const autoplay = el('input', { type: 'checkbox', className: 'switch', checked: current.autoplay });
   autoplay.onchange = () => { saveSettings({ autoplay: autoplay.checked }); changed = true; };
 
+  const adult = el('input', { type: 'checkbox', className: 'switch', checked: current.adult });
+  adult.onchange = () => {
+    if (adult.checked && !window.confirm('Show 18+ titles? Confirm that you are 18 or older.')) {
+      adult.checked = false;
+      return;
+    }
+    saveSettings({ adult: adult.checked });
+    changed = true;
+  };
+
   const file = el('input', { type: 'file', accept: 'application/json', hidden: true });
   file.onchange = async () => {
     if (!file.files[0] || !window.confirm('Replace the library on this device?')) return;
@@ -62,7 +72,8 @@ export function showSettings(reload) {
     group('Your platforms', el('div', { className: 'pills' }, ...platforms)),
     group('Playback and discovery',
       setting('Default language', 'Used on the home screen', language),
-      setting('Trailer previews', 'Autoplay muted', autoplay)),
+      setting('Trailer previews', 'Autoplay muted', autoplay),
+      setting('18+ row', 'Erotic titles, shown at the end of Home', adult)),
     group('TMDB account', key,
       external('https://www.themoviedb.org/settings/api', { textContent: 'Get a free key' })),
     group('Backup',

@@ -27,6 +27,7 @@ Brave Shields blocks many web ads and trackers, so opening titles and trailers i
 - TV-style layout: platform tabs, app tiles, full-width hero, clock and full screen.
 - New releases per platform: movies from the last 90 days, series with episodes aired in the last 30 days.
 - Top 10, movie and series rows with platform, language, genre and year filters.
+- Optional 18+ row of erotic-tagged titles at the end of Home. Off by default, switched on in Settings.
 - Voice search. Uses the browser's speech service, or an on-device Whisper model where there is none (Brave).
 - Search, details page (cast, rating, seasons, trailer).
 - Queued (with Up next), Currently watching, Watched, Lists and Recently opened.
@@ -87,7 +88,7 @@ Sync is manual. Pull replaces the library on that device. Never use the `service
 | Path | Purpose |
 |---|---|
 | `js/app.js` | Startup, navigation, search |
-| `js/home.js`, `featured.js`, `trailers.js` | Home screen |
+| `js/home.js`, `featured.js`, `trailers.js`, `adult.js` | Home screen |
 | `js/watchlist.js`, `picker.js`, `details.js`, `settings.js` | Pages and dialogs |
 | `js/tmdb.js` | TMDB requests, cached |
 | `js/store.js`, `storage.js`, `sync.js` | Saved data |

@@ -6,6 +6,7 @@ import * as store from './store.js';
 import { $, el, button, external, card, shelf, section } from './ui.js';
 import { renderFeatured } from './featured.js';
 import { renderTrailers } from './trailers.js';
+import { renderAdult } from './adult.js';
 
 const filters = { service: 'all', language: '', genre: '', year: '' };
 let rowTicket = 0;
@@ -31,6 +32,7 @@ async function renderRows() {
     service,
     items: await discover(service, type, filters),
   })));
+  renderAdult($('adult'), chosen, filters.language).catch((e) => console.warn('18+ row failed', e));
   // A year filter asks for older titles, so the new-release rows are left out.
   const jobs = filters.year ? popular : [...fresh, ...popular];
   const rows = ok(await Promise.allSettled(jobs)).filter((r) => r.items?.length);
