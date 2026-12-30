@@ -111,7 +111,20 @@ export function paint(node) {
   set('.seen', status === 'watched', '\u2713', status === 'watched' ? 'Mark as not watched' : 'Mark as watched');
 }
 
-export const repaint = () => document.querySelectorAll('.card').forEach((n) => { if (n.item) paint(n); });
+export const actionButtons = (item) => [
+  button('', () => heart(item), { className: 'icon heart' }),
+  button('', () => watching(item), { className: 'icon eye' }),
+  button('', () => watched(item), { className: 'icon seen' }),
+];
+
+export const showDetails = (item) => openDetails(item);
+
+export const repaint = () => document.querySelectorAll('.card, .preview').forEach((n) => { if (n.item) paint(n); });
+
+let decorate = () => {};
+let peek = () => {};
+export const onPeek = (fn) => { peek = fn; };
+export const onCard = (fn) => { decorate = fn; };
 
 export function card(item, { actions = [], service } = {}) {
   const open = () => addRecent(item);
@@ -121,14 +134,14 @@ export function card(item, { actions = [], service } = {}) {
     item.rating ? `\u2605 ${item.rating.toFixed(1)}` : ''].filter(Boolean).join(' \u00b7 ');
   const node = el('article', { className: 'card' },
     el('div', { className: 'frame' }, art, badges(item, 2),
-      el('div', { className: 'icons' },
-        button('', () => heart(item), { className: 'icon heart' }),
-        button('', () => watching(item), { className: 'icon eye' }),
-        button('', () => watched(item), { className: 'icon seen' }),
-        button('i', () => openDetails(item), { className: 'icon info', title: 'Details', ariaLabel: `Details: ${item.title}` }))),
+      el('div', { className: 'icons' }, ...actionButtons(item),
+        button('i', () => openDetails(item), { className: 'icon info', title: 'Details', ariaLabel: `Details: ${item.title}` })),
+      button('\u25b6', () => peek(node), { className: 'icon peek', ariaLabel: `Preview trailer: ${item.title}` })),
     title, el('p', { className: 'meta', textContent: meta }), ...actions);
   node.item = item;
+  node.service = service;
   paint(node);
+  decorate(node);
   return node;
 }
 

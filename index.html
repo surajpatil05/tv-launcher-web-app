@@ -14,8 +14,9 @@
 <body>
   <header class="app-header">
     <a class="brand" href="#" id="brand" aria-label="TV Launcher home">TV<span>+</span></a>
+    <div id="platform-tabs" class="platform-tabs" aria-label="Platforms"></div>
     <form id="search" class="search" role="search">
-      <input id="search-input" type="search" placeholder="Search movies and series" autocomplete="off" aria-label="Search movies and series">
+      <input id="search-input" type="search" placeholder="Search" autocomplete="off" aria-label="Search movies and series">
       <div id="suggestions" class="suggestions" hidden></div>
     </form>
     <nav aria-label="Main navigation">
@@ -23,9 +24,11 @@
       <button class="nav-tab" data-view="watchlist" type="button">Watchlist <span id="queue-count">0</span></button>
     </nav>
     <div class="actions">
-      <button id="refresh" class="btn square" type="button" aria-label="Refresh">&#8635;</button>
-      <button id="settings" class="btn square" type="button" aria-label="Settings">&#9881;</button>
+      <button id="refresh" class="round" type="button" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.3M4 13a8 8 0 0 0 14.3 4.3"/><path d="M5 2.500v4.700h4.700M19 21.500v-4.700h-4.700"/></svg></button>
+      <button id="fullscreen" class="round" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <button id="settings" class="round" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900 7 7M17 17l2.100 2.100M19.100 4.900 17 7M7 17l-2.100 2.100"/></svg></button>
     </div>
+    <time id="clock" class="clock"></time>
   </header>
 
   <p id="status" class="status" role="status" aria-live="polite"></p>
@@ -33,6 +36,7 @@
   <main>
     <div id="view-home" class="view">
       <section id="featured" class="featured" hidden aria-label="Featured for you"></section>
+      <div id="apps"></div>
       <div id="current"></div>
       <div id="trailers"></div>
       <div id="top10"></div>

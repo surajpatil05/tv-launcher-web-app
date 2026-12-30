@@ -1,8 +1,9 @@
 import { SERVICES, LANGUAGES } from './config.js';
+import { closePreview } from './preview.js';
 import { settings } from './storage.js';
 import { discover, merge, genres, upcomingTrailers } from './tmdb.js';
 import * as store from './store.js';
-import { $, el, button, card, shelf, section } from './ui.js';
+import { $, el, button, external, card, shelf, section } from './ui.js';
 import { renderFeatured } from './featured.js';
 import { renderTrailers } from './trailers.js';
 
@@ -33,9 +34,6 @@ async function renderRows() {
 }
 
 async function renderFilters() {
-  const chips = [{ id: 'all', label: 'All platforms' }, ...enabled()].map((s) =>
-    button(s.label, () => { filters.service = s.id; renderFilters(); renderRows(); },
-      { className: `chip${filters.service === s.id ? ' active' : ''}` }));
   const select = (name, label, options) => {
     const node = el('select', { ariaLabel: label }, el('option', { value: '', textContent: label }),
       ...options.map(([value, textContent]) => el('option', { value, textContent })));
@@ -46,25 +44,50 @@ async function renderFilters() {
   const lists = await Promise.allSettled([genres('movie'), genres('tv')]);
   const names = [...new Set(ok(lists).map((g) => g.name))].sort();
   const thisYear = new Date().getFullYear();
-  $('filters').replaceChildren(...chips,
+  $('filters').replaceChildren(
     select('language', 'All languages', LANGUAGES),
     select('genre', 'All genres', names.map((n) => [n, n])),
     select('year', 'All years', Array.from({ length: 30 }, (_, i) => [String(thisYear - i), String(thisYear - i)])));
 }
 
+const chosen = () => enabled().filter((s) => filters.service === 'all' || s.id === filters.service);
+
 const byService = async (sort, type, language) =>
-  merge(ok(await Promise.allSettled(enabled().map((s) => discover(s, type, { sort, language })))));
+  merge(ok(await Promise.allSettled(chosen().map((s) => discover(s, type, { sort, language })))));
+
+// Platform tabs in the top bar filter the whole home screen.
+export function renderPlatformTabs(onSelect) {
+  if (!enabled().some((s) => s.id === filters.service)) filters.service = 'all';
+  $('platform-tabs').replaceChildren(...[{ id: 'all', label: 'For you' }, ...enabled()].map((s) =>
+    button(s.label, () => {
+      filters.service = s.id;
+      renderPlatformTabs(onSelect);
+      onSelect();
+    }, { className: `tab${filters.service === s.id ? ' active' : ''}` })));
+}
+
+function renderApps() {
+  $('apps').replaceChildren(section('Your apps', shelf(enabled().map((s) =>
+    external(s.home, { className: `app-tile ${s.id}`, textContent: s.label })), 'row apps')));
+}
+
+let homeTicket = 0;
 
 export async function renderHome() {
+  const mine = ++homeTicket;
+  const current = () => mine === homeTicket;
+  closePreview();
   filters.language = settings().language;
-  if (!enabled().some((s) => s.id === filters.service)) filters.service = 'all';
   const { language } = filters;
   renderCurrent();
+  renderApps();
+  $('goldmines').hidden = !['all', 'youtube'].includes(filters.service);
 
-  const featured = byService('date', 'movie', language).then((items) => renderFeatured(
+  const featured = byService('date', 'movie', language).then((items) => current() && renderFeatured(
     items.filter((i) => i.backdrop).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10)));
 
   const top = byService('popularity', 'movie', language).then((items) => {
+    if (!current()) return;
     const ten = items.sort((a, b) => b.popularity - a.popularity).slice(0, 10);
     $('top10').replaceChildren(...(ten.length ? [section('Top 10 to watch', shelf(ten.map((item, i) =>
       el('div', { className: 'ranked' }, el('span', { className: 'rank', textContent: String(i + 1) }), card(item))), 'row'))] : []));

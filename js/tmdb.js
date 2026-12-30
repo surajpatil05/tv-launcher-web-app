@@ -136,6 +136,11 @@ export async function upcomingTrailers() {
   return found.filter(Boolean).slice(0, 10);
 }
 
+export async function trailerFor(item) {
+  const { results } = await tmdb(`/${item.mediaType}/${item.id}/videos`, { include_video_language: 'en,hi,ta,te,ml,kn,null' });
+  return pickTrailer(results) || null;
+}
+
 export async function details(item) {
   const data = await tmdb(`/${item.mediaType}/${item.id}`, { append_to_response: 'credits,videos' });
   return {

@@ -6,17 +6,23 @@ const q = encodeURIComponent;
 
 // match: TMDB provider name. url: official search page for a title.
 export const SERVICES = [
-  { id: 'netflix', label: 'Netflix', match: /^netflix( standard with ads)?$/i,
+  { id: 'netflix', label: 'Netflix', home: 'https://www.netflix.com/browse',
+    match: /^netflix( standard with ads)?$/i,
     url: (t) => `https://www.netflix.com/search?q=${q(t)}` },
-  { id: 'prime', label: 'Prime Video', match: /^amazon prime video( with ads)?$/i,
+  { id: 'prime', label: 'Prime Video', home: 'https://www.primevideo.com/',
+    match: /^amazon prime video( with ads)?$/i,
     url: (t) => `https://www.primevideo.com/search/?phrase=${q(t)}` },
-  { id: 'hotstar', label: 'JioHotstar', match: /hotstar/i,
+  { id: 'hotstar', label: 'JioHotstar', home: 'https://www.hotstar.com/in/home',
+    match: /hotstar/i,
     url: (t) => `https://www.hotstar.com/in/explore?search_query=${q(t)}` },
-  { id: 'appletv', label: 'Apple TV', match: /^apple tv(\+| plus)?$/i,
+  { id: 'appletv', label: 'Apple TV', home: 'https://tv.apple.com/in',
+    match: /^apple tv(\+| plus)?$/i,
     url: (t) => `https://tv.apple.com/in/search?term=${q(t)}` },
-  { id: 'youtube', label: 'YouTube', match: /^youtube( free| premium)?$/i,
+  { id: 'youtube', label: 'YouTube', home: 'https://www.youtube.com/',
+    match: /^youtube( free| premium)?$/i,
     url: (t) => `https://www.youtube.com/results?search_query=${q(t)}` },
-  { id: 'mxplayer', label: 'MX Player', match: /mx player/i,
+  { id: 'mxplayer', label: 'MX Player', home: 'https://www.mxplayer.in/',
+    match: /mx player/i,
     url: (t) => `https://www.mxplayer.in/search?q=${q(t)}` },
 ];
 

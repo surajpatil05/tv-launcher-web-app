@@ -1,13 +1,37 @@
 // Featured carousel: advances every 3 seconds, pauses on hover, focus or hidden tab.
 import { IMG } from './config.js';
 import { addRecent } from './storage.js';
-import { $, el, button, external, services, hrefFor, badges } from './ui.js';
+import { $, el, button, external, services, hrefFor, badges, toast } from './ui.js';
+import { trailerFor } from './tmdb.js';
+import { createPlayer, announce, onOtherPlayer } from './player.js';
 
 const INTERVAL = 3000;
 let timer;
+let playing = null;
+
+function stop() {
+  playing?.slide.classList.remove('is-playing');
+  playing?.player.node.remove();
+  playing?.player.sound.remove();
+  playing = null;
+}
+onOtherPlayer('featured', stop);
+
+async function play(slide, item) {
+  const video = await trailerFor(item).catch((e) => { console.debug('trailer lookup failed', e); return null; });
+  if (!video) return toast('No trailer available');
+  announce('featured');
+  stop();
+  const player = createPlayer(video, item.title);
+  playing = { slide, player };
+  slide.classList.add('is-playing');
+  slide.append(player.node, player.sound);
+  return undefined;
+}
 
 export function renderFeatured(items) {
   clearInterval(timer);
+  stop();
   const host = $('featured');
   host.hidden = !items.length;
   if (!items.length) return host.replaceChildren();
@@ -20,8 +44,10 @@ export function renderFeatured(items) {
       el('h2', { textContent: item.title }),
       badges(item),
       el('p', { className: 'overview', textContent: item.overview }),
-      external(hrefFor(item), { className: 'btn solid', onclick: () => addRecent(item),
-        textContent: service ? `Watch on ${service.label}` : 'Find where to watch' }));
+      el('div', { className: 'slide-actions' },
+        external(hrefFor(item), { className: 'btn solid', onclick: () => addRecent(item),
+          textContent: service ? `Watch on ${service.label}` : 'Find where to watch' }),
+        button('\u25b6 Play trailer', () => (playing?.slide === slide ? stop() : play(slide, item)), { className: 'btn glass' })));
     slide.style.backgroundImage = `linear-gradient(90deg,rgba(5,7,12,.95),rgba(5,7,12,.2)),url(${IMG}w1280${item.backdrop})`;
     return slide;
   }));
@@ -34,6 +60,7 @@ export function renderFeatured(items) {
     [...track.children].forEach((s, i) => { s.inert = i !== index; });
   }
   function go(i) {
+    stop();
     index = (i + items.length) % items.length;
     track.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' });
     mark();
@@ -49,15 +76,14 @@ export function renderFeatured(items) {
     }, 120);
   }, { passive: true });
 
-  host.replaceChildren(track,
-    button('\u2039', () => go(index - 1), { className: 'arrow prev', ariaLabel: 'Previous' }),
-    button('\u203a', () => go(index + 1), { className: 'arrow next', ariaLabel: 'Next' }),
-    dots);
+  host.replaceChildren(track, dots, el('div', { className: 'hero-nav' },
+    button('', () => go(index - 1), { className: 'hero-arrow prev', ariaLabel: 'Previous' }),
+    button('', () => go(index + 1), { className: 'hero-arrow next', ariaLabel: 'Next' })));
   mark();
 
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   timer = setInterval(() => {
-    const busy = document.hidden || still.matches || !host.offsetParent || document.querySelector('dialog[open]')
+    const busy = playing || document.querySelector('.preview') || document.hidden || still.matches || !host.offsetParent || document.querySelector('dialog[open]')
       || host.matches(':hover') || host.matches(':focus-within');
     if (!busy) go(index + 1);
   }, INTERVAL);

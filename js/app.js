@@ -1,8 +1,9 @@
 import { getKey } from './storage.js';
 import * as store from './store.js';
 import { clearCache, search, tmdb } from './tmdb.js';
-import { $, el, image, repaint, toast, onToastView, onDetails, services } from './ui.js';
-import { renderHome, renderCurrent } from './home.js';
+import { $, el, image, repaint, toast, onToastView, onDetails, onCard, onPeek, services } from './ui.js';
+import { attachPreview, openPreview, closePreview } from './preview.js';
+import { renderHome, renderCurrent, renderPlatformTabs } from './home.js';
 import { renderWatchlist, setTab } from './watchlist.js';
 import { showDetails } from './details.js';
 import { showSettings } from './settings.js';
@@ -17,6 +18,7 @@ function setStatus(message = '', error = false) {
 }
 
 function setView(next) {
+  closePreview();
   view = next;
   document.querySelectorAll('.view').forEach((n) => { n.hidden = n.id !== `view-${view}`; });
   document.querySelectorAll('.nav-tab').forEach((n) => n.classList.toggle('active', n.dataset.view === view));
@@ -28,12 +30,12 @@ function updateCount() {
   $('queue-count').textContent = String(store.byStatus('queued').length);
 }
 
-async function load() {
+async function load({ fresh = false } = {}) {
   if (!getKey()) {
     setStatus('Open Settings and add your TMDB credential to load titles.');
     return;
   }
-  clearCache();
+  if (fresh) clearCache();
   setStatus('Loading\u2026');
   try {
     await tmdb('/configuration');
@@ -80,11 +82,22 @@ document.addEventListener('library', () => {
   if (view === 'watchlist') renderWatchlist();
 });
 onDetails(showDetails);
+onCard(attachPreview);
+onPeek(openPreview);
 onToastView((tab) => { setTab(tab); setView('watchlist'); });
 document.querySelectorAll('.nav-tab').forEach((b) => { b.onclick = () => setView(b.dataset.view); });
 $('brand').onclick = (e) => { e.preventDefault(); setView('home'); };
-$('refresh').onclick = () => { load(); toast('Refreshing'); };
-$('settings').onclick = () => showSettings(load);
+$('refresh').onclick = () => { load({ fresh: true }); toast('Refreshing'); };
+$('settings').onclick = () => { closePreview(); showSettings(() => { tabs(); load({ fresh: true }); }); };
+$('fullscreen').onclick = () => {
+  const action = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  action?.catch((e) => console.debug('fullscreen refused', e));
+};
+const tabs = () => renderPlatformTabs(() => { setView('home'); load(); });
+const tick = () => { $('clock').textContent = new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); };
+tabs();
+tick();
+setInterval(tick, 15000);
 setupSearch();
 enableRemoteKeys();
 updateCount();

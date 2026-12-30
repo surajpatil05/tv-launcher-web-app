@@ -1,0 +1,91 @@
+// Netflix-style expanded card: trailer, platform button and library actions.
+import { trailerFor } from './tmdb.js';
+import { settings, addRecent } from './storage.js';
+import { el, button, external, services, hrefFor, badges, actionButtons, paint, showDetails } from './ui.js';
+import { createPlayer, announce, onOtherPlayer } from './player.js';
+
+const DELAY = 550;
+let panel = null;
+let anchor = null;
+let pending = null;
+let ticket = 0;
+
+export function closePreview() {
+  clearTimeout(pending);
+  ticket += 1;
+  panel?.remove();
+  panel = null;
+}
+
+function place(node, anchor) {
+  const a = anchor.getBoundingClientRect();
+  const width = Math.min(380, window.innerWidth - 16);
+  node.style.width = `${width}px`;
+  const height = node.offsetHeight;
+  const left = Math.min(Math.max(8, a.left + a.width / 2 - width / 2), window.innerWidth - width - 8);
+  const top = Math.min(Math.max(8, a.top + a.height / 2 - height / 2), Math.max(8, window.innerHeight - height - 8));
+  node.style.left = `${left}px`;
+  node.style.top = `${top}px`;
+}
+
+export async function openPreview(card) {
+  closePreview();
+  anchor = card;
+  const mine = ticket;
+  const { item } = card;
+  const service = card.service || services(item)[0];
+  const screen = el('div', { className: 'screen' });
+  if (item.backdrop) screen.style.backgroundImage = `url(https://image.tmdb.org/t/p/w780${item.backdrop})`;
+  const controls = el('div', { className: 'preview-actions' }, ...actionButtons(item),
+    button('i', () => { closePreview(); showDetails(item); }, { className: 'icon info', ariaLabel: `Details: ${item.title}` }));
+  const node = el('div', { className: 'preview' },
+    screen,
+    el('div', { className: 'preview-body' },
+      el('strong', { textContent: item.title }),
+      badges(item),
+      external(hrefFor(item, service), { className: 'btn solid', onclick: () => addRecent(item),
+        textContent: service ? `Watch on ${service.label}` : 'Find where to watch' }),
+      controls),
+    button('\u2715', closePreview, { className: 'icon dismiss', ariaLabel: 'Close preview' }));
+  node.item = item;
+  node.onpointerleave = (e) => { if (e.pointerType === 'mouse') closePreview(); };
+  panel = node;
+  document.body.append(node);
+  paint(node);
+  place(node, card);
+
+  const video = await trailerFor(item).catch((e) => { console.debug('trailer lookup failed', e); return null; });
+  if (mine !== ticket) return;
+  if (!video) {
+    screen.append(el('p', { className: 'no-trailer', textContent: 'No trailer available' }));
+    return;
+  }
+  if (!settings().autoplay) {
+    screen.append(button('\u25b6 Play trailer', (e) => { e.currentTarget.remove(); start(video); }, { className: 'btn solid center' }));
+    return;
+  }
+  start(video);
+
+  function start(id) {
+    const player = createPlayer(id, item.title);
+    screen.append(player.node, player.sound);
+    announce('preview');
+  }
+}
+
+// Mouse hover or keyboard focus opens the preview; touch screens use the play button.
+export function attachPreview(card) {
+  const later = () => { anchor = card; clearTimeout(pending); pending = setTimeout(() => openPreview(card), DELAY); };
+  card.onpointerenter = (e) => { if (e.pointerType === 'mouse') later(); };
+  card.onpointerleave = (e) => { if (e.pointerType === 'mouse') clearTimeout(pending); };
+  const art = card.querySelector('.art');
+  art.addEventListener('focus', () => { if (art.matches(':focus-visible')) later(); });
+  art.addEventListener('blur', () => clearTimeout(pending));
+}
+
+onOtherPlayer('preview', closePreview);
+// Only scrolls that move the card count; the auto-advancing carousel must not close it.
+window.addEventListener('scroll', (e) => {
+  if (anchor && (e.target === document || e.target.contains?.(anchor))) closePreview();
+}, { capture: true, passive: true });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePreview(); });

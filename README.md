@@ -10,6 +10,8 @@ Brave Shields blocks many web ads and trackers, so opening titles and trailers i
 ## Features
 - "Featured for you" carousel of the latest movies across platforms, advancing every 3 seconds.
 - Upcoming trailers with muted preview; tap to open on YouTube.
+- Hover or focus a poster for a muted trailer with unmute. Click the video for YouTube, the poster for the platform. On touch screens use the play button on the poster.
+- TV-style layout: platform tabs, app tiles, full-width hero, clock and full screen.
 - Latest uploads from the Goldmines YouTube channel.
 - Top 10, movie and series rows with platform, language, genre and year filters.
 - Search, details page (cast, rating, seasons, trailer).
@@ -42,6 +44,7 @@ Sync is manual. Pull replaces the library on that device. Never use the `service
 | `js/watchlist.js`, `picker.js`, `details.js`, `settings.js` | Pages and dialogs |
 | `js/tmdb.js` | TMDB requests, cached |
 | `js/store.js`, `storage.js`, `sync.js` | Saved data |
+| `js/player.js`, `preview.js` | Trailer player and hover preview |
 | `js/config.js`, `ui.js`, `remote.js` | Platforms, shared UI, arrow keys |
 | `api/goldmines.js` | YouTube feed proxy |
 

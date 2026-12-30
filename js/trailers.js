@@ -1,8 +1,11 @@
 // Upcoming trailers: one muted preview plays at a time; tapping opens YouTube.
 import { settings } from './storage.js';
 import { el, external, shelf, section } from './ui.js';
+import { announce, onOtherPlayer } from './player.js';
 
 let observer;
+let halt = () => {};
+onOtherPlayer('trailers', () => halt());
 
 const thumb = (id) => el('img', { src: `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`, alt: '', loading: 'lazy' });
 
@@ -28,8 +31,13 @@ export function renderTrailers(host, items) {
     if (playing === tile) return;
     playing?.querySelector('iframe')?.remove();
     playing = tile;
-    if (tile && settings().autoplay) tile.querySelector('.screen').append(player(tile.video));
+    if (tile && settings().autoplay && !document.querySelector('.preview, .is-playing')) {
+      tile.querySelector('.screen').append(player(tile.video));
+      announce('trailers');
+    }
   };
+
+  halt = () => play(null);
 
   const tiles = items.map((item) => {
     const screen = el('div', { className: 'screen' }, thumb(item.video));

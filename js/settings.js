@@ -55,6 +55,10 @@ export function showSettings(reload) {
   const creds = () => ({ url: url.value.trim(), anonKey: anonKey.value.trim(), email: email.value.trim(), password: password.value });
 
   const node = dialog('settings', el('h2', { textContent: 'Settings' }),
+    el('div', { className: 'tip' },
+      el('strong', { textContent: 'Recommended browser: Brave' }),
+      el('p', { textContent: 'Brave Shields blocks many ads and trackers. Ads built into a video stream can still appear.' }),
+      external('https://brave.com/download/', { textContent: 'Get Brave' })),
     el('h3', { textContent: 'TMDB credential' }), key,
     external('https://www.themoviedb.org/settings/api', { textContent: 'Get a free key' }),
     el('h3', { textContent: 'Platforms' }), el('div', { className: 'toolbar' }, ...platforms),
