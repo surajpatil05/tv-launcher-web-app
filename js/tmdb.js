@@ -72,7 +72,7 @@ async function providerIds(service, type) {
   return results.filter((p) => service.match.test(p.provider_name)).map((p) => p.provider_id);
 }
 
-export async function discover(service, type, { fresh = false, language = '', genre = '', year = '' } = {}) {
+export async function discover(service, type, { fresh = false, language = '', genre = '', year = '', page = 1 } = {}) {
   const ids = await providerIds(service, type);
   if (!ids.length) return [];
   const dateField = type === 'movie' ? 'primary_release_date' : 'first_air_date';
@@ -90,6 +90,7 @@ export async function discover(service, type, { fresh = false, language = '', ge
     [type === 'movie' ? 'primary_release_year' : 'first_air_date_year']: year,
     with_original_language: language,
     with_genres: genreId,
+    page,
     'vote_count.gte': fresh ? 0 : language || year ? 1 : 5,
   });
   return results.map((r) => normalise(r, type, [service.label]));
@@ -112,7 +113,7 @@ async function keywordIds(names) {
 }
 
 // A failed exclusion lookup rejects the whole request, so the row never shows unfiltered.
-export async function discoverErotic(service, type, language = '') {
+export async function discoverErotic(service, type, language = '', page = 1) {
   const [ids, include, exclude] = await Promise.all([
     providerIds(service, type), keywordIds(EROTIC_KEYWORDS), keywordIds(MINOR_KEYWORDS)]);
   if (!ids.length || !include.length || !exclude.length) return [];
@@ -126,6 +127,7 @@ export async function discoverErotic(service, type, language = '') {
     with_original_language: language,
     include_adult: false,
     sort_by: 'popularity.desc',
+    page,
   });
   return results
     .filter((r) => !r.adult && !MINOR_TEXT.test(`${r.title || r.name} ${r.overview}`))

@@ -103,6 +103,7 @@ Row level security keeps each account's data private. Never commit the Google cl
 | `js/store.js`, `storage.js` | Saved data and merge rules |
 | `js/auth.js`, `sync.js`, `cloud.js` | Google sign-in, sync, its settings |
 | `js/voice.js` | Voice search |
+| `js/pager.js` | Loads more titles as a row is scrolled |
 | `js/asr.js`, `js/asr.worker.js`, `js/pcm.worklet.js` | On-device speech recognition |
 | `vendor/tinyasr/` | tinyasr WebAssembly build and licence |
 | `js/profile.js` | Profile picture |

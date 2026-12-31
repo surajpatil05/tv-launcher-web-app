@@ -167,7 +167,8 @@ export function card(item, { actions = [] , service } = {}) {
 }
 
 // Horizontal strip with arrow buttons; arrows hide at either end.
-export function shelf(nodes, className = 'row') {
+// With loadMore, further cards are fetched as the end of the strip gets close.
+export function shelf(nodes, className = 'row', loadMore = null) {
   const list = el('div', { className }, ...nodes);
   const step = (d) => glide(list, d);
   const prev = button('\u2039', () => step(-1), { className: 'arrow prev', ariaLabel: 'Scroll left', tabIndex: -1 });
@@ -176,7 +177,25 @@ export function shelf(nodes, className = 'row') {
     prev.hidden = list.scrollLeft < 8;
     next.hidden = list.scrollLeft + list.clientWidth >= list.scrollWidth - 8;
   };
-  list.addEventListener('scroll', update, { passive: true });
+  let loading = false;
+  let done = !loadMore;
+  const fill = async () => {
+    // Two screens ahead, so cards are usually there before they are reached.
+    if (done || loading || list.scrollLeft + list.clientWidth * 3 < list.scrollWidth) return;
+    loading = true;
+    try {
+      const more = await loadMore();
+      if (more) list.append(...more);
+      else done = true;
+      update();
+    } catch (e) {
+      // The next scroll tries the same page again.
+      console.debug('loading more failed', e);
+    } finally {
+      loading = false;
+    }
+  };
+  list.addEventListener('scroll', () => { update(); fill(); }, { passive: true });
   new ResizeObserver(update).observe(list);
   return el('div', { className: 'shelf' }, prev, list, next);
 }

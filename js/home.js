@@ -7,6 +7,7 @@ import { $, el, button, external, card, shelf, section } from './ui.js';
 import { renderFeatured } from './featured.js';
 import { renderTrailers } from './trailers.js';
 import { renderAdult } from './adult.js';
+import { pager } from './pager.js';
 
 const filters = { service: 'all', language: '', genre: '', year: '' };
 let rowTicket = 0;
@@ -22,15 +23,19 @@ export function renderCurrent() {
 async function renderRows() {
   const mine = ++rowTicket;
   const chosen = enabled().filter((s) => filters.service === 'all' || s.id === filters.service);
+  // Later pages must use the filters the row was built with.
+  const query = { ...filters };
   const fresh = chosen.map(async (service) => ({
     label: `New releases on ${service.label}`,
     service,
-    items: await newOn(service, filters),
+    items: await newOn(service, query),
+    fetchPage: (page) => newOn(service, query, page),
   }));
   const popular = chosen.flatMap((service) => ['movie', 'tv'].map(async (type) => ({
     label: `Popular ${type === 'movie' ? 'movies' : 'series'} on ${service.label}`,
     service,
-    items: await discover(service, type, filters),
+    items: await discover(service, type, query),
+    fetchPage: (page) => discover(service, type, { ...query, page }),
   })));
   renderAdult($('adult'), chosen, filters.language).catch((e) => console.warn('18+ row failed', e));
   // A year filter asks for older titles, so the new-release rows are left out.
@@ -38,7 +43,10 @@ async function renderRows() {
   const rows = ok(await Promise.allSettled(jobs)).filter((r) => r.items?.length);
   if (mine !== rowTicket) return;
   $('rows').replaceChildren(...(rows.length
-    ? rows.map((r) => section(r.label, shelf(r.items.map((i) => card(i, { service: r.service })))))
+    ? rows.map((r) => {
+      const toCard = (i) => card(i, { service: r.service });
+      return section(r.label, shelf(r.items.map(toCard), 'row', pager(r.items, r.fetchPage, toCard)));
+    })
     : [el('p', { className: 'empty', textContent: 'No titles match these filters.' })]));
 }
 
@@ -64,9 +72,11 @@ const chosen = () => enabled().filter((s) => filters.service === 'all' || s.id =
 
 const byPopularity = (a, b) => b.popularity - a.popularity;
 
-async function newOn(service, { language = '', genre = '' } = {}) {
+async function newOn(service, { language = '', genre = '' } = {}, page = 1) {
   const results = await Promise.allSettled(['movie', 'tv']
-    .map((type) => discover(service, type, { fresh: true, language, genre })));
+    .map((type) => discover(service, type, { fresh: true, language, genre, page })));
+  // Both failing is an error to retry, not the end of the row.
+  if (results.every((r) => r.status === 'rejected')) throw results[0].reason;
   return ok(results).sort(byPopularity);
 }
 
