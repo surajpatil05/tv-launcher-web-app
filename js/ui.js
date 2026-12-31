@@ -171,8 +171,8 @@ export function card(item, { actions = [] , service } = {}) {
 export function shelf(nodes, className = 'row', loadMore = null) {
   const list = el('div', { className }, ...nodes);
   const step = (d) => glide(list, d);
-  const prev = button('\u2039', () => step(-1), { className: 'arrow prev', ariaLabel: 'Scroll left', tabIndex: -1 });
-  const next = button('\u203a', () => step(1), { className: 'arrow next', ariaLabel: 'Scroll right', tabIndex: -1 });
+  const prev = button('', () => step(-1), { className: 'arrow prev', ariaLabel: 'Scroll left', tabIndex: -1 });
+  const next = button('', () => step(1), { className: 'arrow next', ariaLabel: 'Scroll right', tabIndex: -1 });
   const update = () => {
     prev.hidden = list.scrollLeft < 8;
     next.hidden = list.scrollLeft + list.clientWidth >= list.scrollWidth - 8;

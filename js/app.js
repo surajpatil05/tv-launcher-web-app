@@ -56,8 +56,8 @@ window.addEventListener('popstate', () => {
 });
 
 function updateCount() {
-  const count = String(store.byStatus('queued').length);
-  document.querySelectorAll('.queue-count').forEach((n) => { n.textContent = count; });
+  const count = store.byStatus('queued').length;
+  document.querySelectorAll('.queue-count').forEach((n) => { n.textContent = count; n.hidden = !count; });
 }
 
 async function load({ fresh = false } = {}) {
