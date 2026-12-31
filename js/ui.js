@@ -160,4 +160,7 @@ export function shelf(nodes, className = 'row') {
   return el('div', { className: 'shelf' }, prev, list, next);
 }
 
-export const section = (title, content) => el('section', { className: 'block' }, el('h2', { textContent: title }), content);
+export const section = (title, content, subtitle) => el('section', { className: 'block' },
+  el('h2', { textContent: title }),
+  ...(subtitle ? [el('p', { className: 'block-sub', textContent: subtitle })] : []),
+  content);

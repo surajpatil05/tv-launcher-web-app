@@ -1,4 +1,4 @@
-import { SERVICES, LANGUAGES } from './config.js';
+import { ADULT_ROW, SERVICES, LANGUAGES } from './config.js';
 import { getKey, setKey, settings, saveSettings } from './storage.js';
 import * as store from './store.js';
 import { cloudGroup } from './cloud.js';
@@ -33,7 +33,7 @@ export function showSettings(reload) {
 
   const adult = el('input', { type: 'checkbox', className: 'switch', checked: current.adult });
   adult.onchange = () => {
-    if (adult.checked && !window.confirm('Show 18+ titles? Confirm that you are 18 or older.')) {
+    if (adult.checked && !window.confirm(`Show ${ADULT_ROW.title} titles? Confirm that you are 18 or older.`)) {
       adult.checked = false;
       return;
     }
@@ -66,7 +66,7 @@ export function showSettings(reload) {
     group('Playback and discovery',
       setting('Default language', 'Used on the home screen', language),
       setting('Trailer previews', 'Autoplay muted', autoplay),
-      setting('18+ row', 'Erotic titles, shown at the end of Home', adult)),
+      setting(ADULT_ROW.title, `${ADULT_ROW.subtitle}. Shown at the end of Home.`, adult)),
     group('TMDB account', key,
       external('https://www.themoviedb.org/settings/api', { textContent: 'Get a free key' })),
     group('Backup',

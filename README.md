@@ -27,7 +27,7 @@ Brave Shields blocks many web ads and trackers, so opening titles and trailers i
 - TV-style layout: platform tabs, app tiles, full-width hero, clock and full screen.
 - New releases per platform: movies from the last 90 days, series with episodes aired in the last 30 days.
 - Top 10, movie and series rows with platform, language, genre and year filters.
-- Optional 18+ row of erotic-tagged titles at the end of Home. Off by default, switched on in Settings.
+- Optional "Mature Audience · 18+" row (erotic-tagged titles) at the end of Home. Off by default, switched on in Settings.
 - Voice search. Uses the browser's speech service, or an on-device Whisper model where there is none (Brave).
 - Search, details page (cast, rating, seasons, trailer, More like this).
 - Queued (with Up next), Currently watching, Watched, Lists and Recently opened.
@@ -79,14 +79,17 @@ Opening `index.html` as a file does not work. Paste your TMDB credential in Sett
 ## Sync between devices (optional)
 Sign in with Google and your watchlist, Watching, Watched and lists sync on their own. The TMDB key and settings stay on each device.
 
-1. Create a free Supabase project. Free projects pause after a period of inactivity.
-2. Run `supabase/schema.sql` in the SQL editor.
-3. In Google Cloud, create an OAuth client of type **Web application**. Add your site as an authorised JavaScript origin, and the callback URL shown on Supabase's Google provider page as an authorised redirect URI. While the consent screen is in testing, add each user as a test user.
-4. In Supabase, enable **Authentication > Sign In / Providers > Google** with that client ID and secret.
-5. In **Authentication > URL Configuration**, set the Site URL and add your site to the redirect URLs.
-6. On your site, open **Settings > Sync across devices**, enter the project URL and publishable (anon) key, then **Sign in with Google**. Repeat this step on each device.
+**Forked this repo? First empty `url` and `anonKey` in `SYNC_DEFAULT` (`js/config.js`). They point to the author's project.**
 
-To spare visitors the setup, the site owner can fill `SYNC_DEFAULT` in `js/config.js`. Row level security keeps each account's data private. Never use the `service_role` or secret key.
+1. **Supabase:** [create a free project](https://supabase.com/dashboard). Free projects pause after a period of inactivity.
+2. **Table:** run `supabase/schema.sql` in the [SQL editor](https://supabase.com/dashboard/project/_/sql/new).
+3. **Google consent screen:** set up [Branding](https://console.cloud.google.com/auth/branding) and [Audience](https://console.cloud.google.com/auth/audience). While in testing, add each user as a test user.
+4. **Google client:** under [Clients](https://console.cloud.google.com/auth/clients), create a **Web application** client. Redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`
+5. **Provider:** paste the client ID and secret into [Supabase > Google](https://supabase.com/dashboard/project/_/auth/providers).
+6. **Redirects:** in [URL Configuration](https://supabase.com/dashboard/project/_/auth/url-configuration), set Site URL to your own site address and add it again followed by `/**`. This project uses `https://tv-launcher-web.vercel.app` and `https://tv-launcher-web.vercel.app/**`; replace them with yours.
+7. **Connect:** copy the project URL and publishable key from [API keys](https://supabase.com/dashboard/project/_/settings/api-keys) into `SYNC_DEFAULT`, or into **Settings > Sync across devices** on each device.
+
+Row level security keeps each account's data private. Never commit the Google client secret, the Supabase `service_role` or secret key, or your TMDB key.
 
 ## Project layout
 | Path | Purpose |

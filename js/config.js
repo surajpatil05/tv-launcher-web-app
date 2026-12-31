@@ -38,3 +38,5 @@ export const LANGUAGES = [
 ];
 
 export const serviceByLabel = (label) => SERVICES.find((s) => s.label === label || s.match.test(label));
+
+export const ADULT_ROW = { title: 'Mature Audience · 18+', subtitle: 'Adult love stories and thrillers' };
