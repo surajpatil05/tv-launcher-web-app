@@ -24,12 +24,6 @@ export function enableRemoteKeys() {
     else if (e.key === 'Enter' && document.activeElement?.matches('button, a[href]')) playSound('select');
   }, true);
 
-  // Taps and mouse clicks. Keyboard activation reports detail 0 and is already handled above.
-  document.addEventListener('click', (e) => {
-    const target = e.detail > 0 && e.target.closest('button, a[href]');
-    if (target) playSound(target.matches('.close') ? 'back' : 'select');
-  }, true);
-
   document.addEventListener('keydown', (e) => {
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     const current = document.activeElement;

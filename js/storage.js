@@ -26,7 +26,11 @@ export function setKey(value) {
   try { localStorage.setItem('tmdbKey', value); } catch (e) { console.debug('storage write failed', e); }
 }
 
-const DEFAULTS = { hidden: [], language: '', autoplay: true, adult: false, sounds: true };
+// TV browsers either say so in the user agent, or are Android without a touch screen.
+const isAndroidTv = () => /Android/i.test(navigator.userAgent)
+  && (/\b(TV|SmartTV|GoogleTV|BRAVIA|AFT\w+)\b/i.test(navigator.userAgent) || navigator.maxTouchPoints === 0);
+
+const DEFAULTS = { hidden: [], language: '', autoplay: true, adult: false, sounds: isAndroidTv() };
 export const settings = () => ({ ...DEFAULTS, ...load('tvSettings', {}) });
 export const saveSettings = (patch) => save('tvSettings', { ...settings(), ...patch });
 
