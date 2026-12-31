@@ -9,7 +9,7 @@ const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12
 function iconSources(url) {
   const { origin, hostname } = new URL(url);
   return [`${origin}/apple-touch-icon.png`, `${origin}/favicon.ico`,
-    `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(hostname)}`];
+    `https://www.google.com/s2/favicons?sz=128&domain=${encodeURIComponent(hostname)}`];
 }
 
 // The first letter stays on the bubble until an icon has loaded.
