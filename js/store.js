@@ -1,10 +1,16 @@
 // Library state. Keeps the original storage key and item shape so saved data survives.
 import { load, save } from './storage.js';
+import { cleanShortcuts } from './links.js';
 
 const KEY = 'tvLauncherLibraryV1';
 
 function clean(data) {
-  return { items: data?.items || {}, collections: data?.collections || [], deleted: data?.deleted || {} };
+  return {
+    items: data?.items || {},
+    collections: data?.collections || [],
+    deleted: data?.deleted || {},
+    shortcuts: cleanShortcuts(data?.shortcuts),
+  };
 }
 
 let library = clean(load(KEY, null));
@@ -94,6 +100,13 @@ export function toggleInCollection(id, item) {
   commit();
 }
 
+export const shortcuts = () => library.shortcuts;
+
+export function setShortcut(index, { name, url }) {
+  library.shortcuts = cleanShortcuts(library.shortcuts.map((s, i) => (i === index ? { name, url, updatedAt: Date.now() } : s)));
+  commit();
+}
+
 export const exportData = () => JSON.stringify(library, null, 2);
 
 function assertValid(data) {
@@ -110,6 +123,8 @@ export function replace(data) {
   const now = Date.now();
   const next = clean(data);
   next.deleted = { ...library.deleted };
+  // Older backups have no shortcuts, so the current ones stay.
+  next.shortcuts = data.shortcuts ? next.shortcuts.map((s) => ({ ...s, updatedAt: now })) : library.shortcuts;
   Object.keys(library.items).forEach((key) => { if (!next.items[key]) next.deleted[key] = now; });
   library.collections.forEach((c) => { if (!next.collections.some((n) => n.id === c.id)) next.deleted[`list:${c.id}`] = now; });
   Object.entries(next.items).forEach(([key, item]) => { item.updatedAt = now; delete next.deleted[key]; });
@@ -140,11 +155,14 @@ export function mergeLibraries(local, remote) {
   const collections = [...lists.values()]
     .filter((c) => alive(`list:${c.id}`, c))
     .sort((a, b) => b.id.localeCompare(a.id));
-  return { items, collections, deleted };
+  // Each slot keeps its latest edit, including a removal.
+  const theirs = cleanShortcuts(remote.shortcuts);
+  const shortcuts = cleanShortcuts(local.shortcuts).map((mine, i) => newest(mine, theirs[i]));
+  return { items, collections, deleted, shortcuts };
 }
 
 export const snapshot = () => clean(JSON.parse(JSON.stringify(library)));
-export const isEmpty = () => !all().length && !library.collections.length;
+export const isEmpty = () => !all().length && !library.collections.length && !library.shortcuts.some((s) => s.url);
 
 export function mergeRemote(remote) {
   assertValid(remote);

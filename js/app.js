@@ -12,6 +12,7 @@ import { showSettings, renderProfile } from './settings.js';
 import { enableRemoteKeys } from './remote.js';
 import { startSync } from './sync.js';
 import { enableMomentum, toTop } from './momentum.js';
+import { setupShortcuts } from './shortcuts.js';
 import { watchProfile } from './profile.js';
 
 let view = 'home';
@@ -115,6 +116,7 @@ setupSearch();
 watchProfile();
 enableRemoteKeys();
 enableMomentum();
+setupShortcuts();
 updateCount();
 renderCurrent();
 // Sign-in is finished first so the redirect code is removed from the address bar early.

@@ -14,7 +14,7 @@ export function enableRemoteKeys() {
     const [dx, dy] = step;
     let best = null;
     let bestScore = Infinity;
-    const scope = document.querySelector('dialog[open]') || document;
+    const scope = document.querySelector('dialog[open], .shortcuts.open') || document;
     scope.querySelectorAll('a[href], button:not([tabindex="-1"])').forEach((n) => {
       if (n === current || !n.offsetParent || n.closest('[inert]')) return;
       const r = n.getBoundingClientRect();
@@ -31,6 +31,10 @@ export function enableRemoteKeys() {
       best.focus({ preventScroll: true });
       const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
       best.scrollIntoView({ behavior, block: 'nearest', inline: 'nearest' });
+    } else if (scope === document && (dx === 1 || dy === 1)) {
+      // Nothing further that way: the shortcuts button is the last stop.
+      e.preventDefault();
+      document.querySelector('.fab')?.focus({ preventScroll: true });
     }
   });
 }

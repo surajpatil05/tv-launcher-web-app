@@ -401,3 +401,26 @@ dialog.details { width: min(960px, calc(100vw - 32px)); max-height: 92dvh; paddi
 /* Profile page */
 #view-profile { padding: 0 var(--pad); }
 .similar-end { height: 1px; }
+
+/* Shortcut bubbles */
+.shortcuts { position: fixed; z-index: 46; right: 16px; bottom: 16px; width: 56px; height: 56px; }
+.fab-scrim { position: fixed; inset: 0; z-index: 45; background: #000a; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.fab-scrim.open { opacity: 1; pointer-events: auto; }
+.fab, .bubble { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 1px solid #ffffff40; border-radius: 50%; background: #1b2435; color: var(--text); font-size: 20px; font-weight: 800; text-decoration: none; box-shadow: 0 6px 18px #000a; }
+.fab { position: absolute; inset: 0; transition: transform .5s cubic-bezier(.34,1.56,.64,1); }
+.fab svg, .bubble svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.open > .fab { transform: rotate(225deg); background: #e8effb; color: #101521; }
+.bubble-row { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; visibility: hidden; opacity: 0; transition: transform .45s cubic-bezier(.34,1.56,.64,1), opacity .2s, visibility 0s .45s; transition-delay: calc((3 - var(--i)) * 35ms), calc((3 - var(--i)) * 35ms), .45s; }
+.bubble-row .bubble { transform: scale(.3) rotate(-180deg); transition: inherit; }
+.open .bubble-row { visibility: visible; opacity: 1; transform: translateY(calc((var(--i) + 1) * -66px)); transition-delay: calc(var(--i) * 60ms), calc(var(--i) * 60ms), 0s; }
+.open .bubble-row .bubble { transform: none; }
+.bubble-label { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: #101828; color: var(--text); font-size: 13px; white-space: nowrap; }
+.shortcut-form { display: flex; flex-direction: column; gap: 10px; }
+.form-error { margin: 0; min-height: 1.2em; font-size: 13px; color: #ff9a9a; }
+/* Toasts sit on the left so they never cover the bubbles. */
+.toast { left: 14px; right: auto; }
+footer { padding-bottom: 72px; }
+@media (max-width: 760px) {
+  .shortcuts { right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .toast { left: 10px; right: auto; max-width: calc(100vw - 92px); }
+}
