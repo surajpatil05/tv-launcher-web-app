@@ -3,7 +3,13 @@ import { getKey } from './storage.js';
 
 const cache = new Map();
 
-export const clearCache = () => cache.clear();
+// After a refresh, the browser's HTTP cache must check with TMDB before reusing a response.
+let revalidate = false;
+
+export const clearCache = () => {
+  cache.clear();
+  revalidate = true;
+};
 
 // Identical requests share one promise, so no list is downloaded twice.
 export function tmdb(path, params = {}) {
@@ -18,7 +24,7 @@ export function tmdb(path, params = {}) {
     const headers = {};
     if (key.length > 40) headers.Authorization = `Bearer ${key}`;
     else url.searchParams.set('api_key', key);
-    const request = fetch(url, { headers }).then((res) => {
+    const request = fetch(url, { headers, cache: revalidate ? 'no-cache' : 'default' }).then((res) => {
       if (!res.ok) throw new Error(res.status === 401 ? 'TMDB rejected the key.' : `TMDB error ${res.status}.`);
       return res.json();
     });

@@ -90,12 +90,14 @@ function renderApps() {
 }
 
 let homeTicket = 0;
+let appliedLanguage;
 
 export async function renderHome() {
   const mine = ++homeTicket;
   const current = () => mine === homeTicket;
   closePreview();
-  filters.language = settings().language;
+  // The saved default replaces the chosen filter only when the setting itself changes.
+  if (settings().language !== appliedLanguage) filters.language = appliedLanguage = settings().language;
   const { language } = filters;
   renderCurrent();
   renderApps();
