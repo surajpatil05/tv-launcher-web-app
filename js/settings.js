@@ -6,7 +6,8 @@ import { el, button, external, dialog, toast } from './ui.js';
 
 const fail = (e) => { console.debug('settings action failed', e); toast(e.message); };
 
-export function showSettings(reload) {
+// Builds the settings sections once; the dialog and the phone page share them.
+function buildSettings() {
   let changed = false;
   const current = settings();
 
@@ -61,7 +62,7 @@ export function showSettings(reload) {
     el('span', {}, el('strong', { textContent: label }), el('small', { textContent: hint })), control);
 
   const cloud = cloudGroup();
-  const node = dialog('settings',
+  const groups = [
     group('Your platforms', el('div', { className: 'pills' }, ...platforms)),
     group('Playback and discovery',
       setting('Default language', 'Used on the home screen', language),
@@ -71,15 +72,36 @@ export function showSettings(reload) {
       external('https://www.themoviedb.org/settings/api', { textContent: 'Get a free key' })),
     group('Backup',
       el('div', { className: 'toolbar' }, button('Export', download, { className: 'btn' }), button('Import', () => file.click(), { className: 'btn' }), file)),
-    cloud,
     el('div', { className: 'tip' },
       el('strong', { textContent: 'Recommended browser: Brave' }),
-      el('p', { textContent: 'Brave Shields blocks many ads and trackers. Ads built into a video stream can still appear. Voice search does not work in Brave.' }),
-      external('https://brave.com/download/', { textContent: 'Get Brave' })));
+      el('p', { textContent: 'Brave Shields blocks many ads and trackers. Ads built into a video stream can still appear. Voice search in Brave runs on your device after a one-time download.' }),
+      external('https://brave.com/download/', { textContent: 'Get Brave' })),
+  ];
+  const dispose = () => {
+    cloud.dispose();
+    return changed;
+  };
+  return { groups, cloud, dispose };
+}
+
+export function showSettings(reload) {
+  const { groups, cloud, dispose } = buildSettings();
+  // The account section sits above the closing tip.
+  const node = dialog('settings', ...groups.slice(0, -1), cloud, groups.at(-1));
   node.querySelector('.dialog-head').prepend(el('h2', { textContent: 'Settings' }));
   node.onclose = () => {
     node.remove();
-    cloud.dispose();
+    if (dispose()) reload();
+  };
+}
+
+// Full page version for phones, with the account first. Returns a function to call on leaving.
+export function renderProfile(host, reload) {
+  const { groups, cloud, dispose } = buildSettings();
+  host.replaceChildren(el('div', { className: 'page-head' }, el('h1', { textContent: 'Profile' })), cloud, ...groups);
+  return () => {
+    const changed = dispose();
+    host.replaceChildren();
     if (changed) reload();
   };
 }

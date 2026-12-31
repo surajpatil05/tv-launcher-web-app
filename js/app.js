@@ -8,12 +8,13 @@ import { renderHome, renderCurrent, renderPlatformTabs } from './home.js';
 import { renderWatchlist, setTab, onBrowse } from './watchlist.js';
 import { enableVoice } from './voice.js';
 import { showDetails } from './details.js';
-import { showSettings } from './settings.js';
+import { showSettings, renderProfile } from './settings.js';
 import { enableRemoteKeys } from './remote.js';
 import { startSync } from './sync.js';
 import { watchProfile } from './profile.js';
 
 let view = 'home';
+let leaveProfile = null;
 
 function setStatus(message = '', error = false) {
   $('status').textContent = message;
@@ -22,11 +23,15 @@ function setStatus(message = '', error = false) {
 
 function setView(next) {
   closePreview();
+  leaveProfile?.();
+  leaveProfile = null;
   view = next;
+  document.body.dataset.page = view;
   document.querySelectorAll('.view').forEach((n) => { n.hidden = n.id !== `view-${view}`; });
   document.querySelectorAll('[data-view]').forEach((n) => n.classList.toggle('active', n.dataset.view === view));
   document.querySelector('.app-header').classList.toggle('on-watchlist', view === 'watchlist');
   if (view === 'watchlist') renderWatchlist();
+  if (view === 'profile') leaveProfile = renderProfile($('view-profile'), () => { tabs(); load({ fresh: true }); });
   window.scrollTo(0, 0);
 }
 
@@ -71,9 +76,10 @@ $('brand').onclick = (e) => { e.preventDefault(); setView('home'); };
 $('refresh').onclick = () => { load({ fresh: true }); toast('Refreshing'); };
 const openSettings = () => { closePreview(); showSettings(() => { tabs(); load({ fresh: true }); }); };
 $('settings').onclick = openSettings;
-$('dock-settings').onclick = openSettings;
 $('dock-search').onclick = (e) => {
   e.stopPropagation();
+  // The search box lives in the home header.
+  if (view !== 'home') setView('home');
   $('search').classList.add('open');
   $('search-input').focus();
 };

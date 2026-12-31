@@ -54,12 +54,13 @@
       <div id="watch-tabs" class="segments" aria-label="Library sections"></div>
       <div id="watch-content"></div>
     </div>
+    <div id="view-profile" class="view" hidden></div>
   </main>
   <nav class="dock" aria-label="Quick navigation">
     <button type="button" data-view="home" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M6 10v10h12V10"/></svg>Home</button>
     <button type="button" id="dock-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</button>
     <button type="button" data-view="watchlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Watchlist <span class="queue-count">0</span></button>
-    <button type="button" id="dock-settings" class="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</button>
+    <button type="button" id="dock-settings" class="profile" data-view="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</button>
   </nav>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <footer>Streaming availability data by JustWatch. This product uses the TMDB API but is not endorsed or certified by TMDB. <a href="privacy.html">Privacy policy</a></footer>
