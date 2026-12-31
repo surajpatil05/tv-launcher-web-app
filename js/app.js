@@ -62,7 +62,9 @@ onDetails(showDetails);
 onBrowse(() => setView('home'));
 enableVoice($('mic'), $('search-input'));
 onCard(attachPreview);
-onPeek(openPreview);
+// Phones open the full view at once; larger screens show the quick popup first.
+const phone = window.matchMedia('(pointer: coarse) and (max-width: 700px), (pointer: coarse) and (max-height: 500px)');
+onPeek((card) => (phone.matches ? showDetails(card.item, card.service) : openPreview(card)));
 onToastView((tab) => { setTab(tab); setView('watchlist'); });
 document.querySelectorAll('[data-view]:not(.view)').forEach((b) => { b.onclick = () => setView(b.dataset.view); });
 $('brand').onclick = (e) => { e.preventDefault(); setView('home'); };

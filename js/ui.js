@@ -116,6 +116,8 @@ export function paint(node) {
   const status = store.statusOf(node.item);
   const set = (selector, on, label) => {
     const b = node.querySelector(selector);
+    // Cards carry only the heart.
+    if (!b) return;
     b.ariaPressed = String(on);
     b.title = label;
     b.ariaLabel = `${label}: ${node.item.title}`;
@@ -137,7 +139,7 @@ export const infoButton = (item, onclick) =>
 
 export const showDetails = (item) => openDetails(item);
 
-export const repaint = () => document.querySelectorAll('.card, .preview').forEach((n) => { if (n.item) paint(n); });
+export const repaint = () => document.querySelectorAll('.card, .preview, .detail-actions').forEach((n) => { if (n.item) paint(n); });
 
 let decorate = () => {};
 let peek = () => {};
@@ -154,8 +156,7 @@ export function card(item, { actions = [] , service } = {}) {
     item.rating ? `\u2605 ${item.rating.toFixed(1)}` : ''].filter(Boolean).join(' \u00b7 ');
   node = el('article', { className: 'card' },
     el('div', { className: 'frame' }, art, badges(item, 2),
-      el('div', { className: 'icons' }, ...actionButtons(item),
-        infoButton(item, () => openDetails(item)))),
+      el('div', { className: 'icons' }, actionButtons(item)[0])),
     title, el('p', { className: 'meta', textContent: meta }), ...actions);
   node.item = item;
   node.service = service;
