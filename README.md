@@ -5,13 +5,17 @@ A TV-style discovery launcher for Netflix, Prime Video, JioHotstar, Apple TV, Yo
 Live: https://tv-launcher-web.vercel.app
 
 ## Screenshots
-Demo data: the titles and artwork are made up.
+Captured from the live app. All titles, posters and artwork belong to their respective owners and appear only to illustrate the app. Data from TMDB and JustWatch. This product uses the TMDB API but is not endorsed or certified by TMDB. Rights holders can open an issue to have an image removed.
 
 ![Home screen with the featured banner and app tiles](docs/screenshots/home.jpg)
 
+| Top 10 and rows | Details view |
+| --- | --- |
+| ![Top 10 row, filters and platform rows](docs/screenshots/rows.jpg) | ![Full details view with watch and library buttons](docs/screenshots/details.jpg) |
+
 | Search with quick actions | Watchlist |
 | --- | --- |
-| ![Search results with Watchlist and Watching buttons](docs/screenshots/search.jpg) | ![Library with the Up next row](docs/screenshots/watchlist.jpg) |
+| ![Search results with Watchlist and Watching buttons](docs/screenshots/search.jpg) | ![Library with queued titles](docs/screenshots/watchlist.jpg) |
 
 | Settings | Phone |
 | --- | --- |
