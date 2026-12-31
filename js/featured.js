@@ -1,7 +1,7 @@
 // Featured carousel: advances every 3 seconds, pauses on hover, focus or hidden tab.
 import { IMG } from './config.js';
 import { addRecent } from './storage.js';
-import { $, el, button, external, services, hrefFor, badges, toast } from './ui.js';
+import { $, el, button, external, services, hrefFor, badges, toast, chevron } from './ui.js';
 import { trailersFor } from './tmdb.js';
 import { createPlayer, announce, onOtherPlayer } from './player.js';
 
@@ -76,9 +76,11 @@ export function renderFeatured(items) {
     }, 120);
   }, { passive: true });
 
-  host.replaceChildren(track, dots, el('div', { className: 'hero-nav' },
-    button('', () => go(index - 1), { className: 'hero-arrow prev', ariaLabel: 'Previous' }),
-    button('', () => go(index + 1), { className: 'hero-arrow next', ariaLabel: 'Next' })));
+  const prev = button('', () => go(index - 1), { className: 'hero-arrow prev', ariaLabel: 'Previous' });
+  const next = button('', () => go(index + 1), { className: 'hero-arrow next', ariaLabel: 'Next' });
+  prev.append(...chevron());
+  next.append(...chevron());
+  host.replaceChildren(track, dots, el('div', { className: 'hero-nav' }, prev, next));
   mark();
 
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');

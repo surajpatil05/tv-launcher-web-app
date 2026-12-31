@@ -166,11 +166,11 @@ export function card(item, { actions = [] , service } = {}) {
   return node;
 }
 
-// Frosted glass chevron for the row arrows. The same outline clips the blur and draws the edge,
+// Frosted glass chevron for the row and banner arrows. The same outline clips the blur and draws the edge,
 // at its natural size, so it stays sharp.
 const CHEVRON = 'M41.09 4.96L3.09 69.96A8 8 0 0 0 3.09 78.04L41.09 143.04A8 8 0 0 0 54.91 134.96L19.27 74L54.91 13.04A8 8 0 0 0 41.09 4.96Z';
 
-function chevron() {
+export function chevron() {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   const path = document.createElementNS(ns, 'path');
