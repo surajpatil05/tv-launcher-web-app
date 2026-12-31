@@ -25,20 +25,45 @@ Captured from the live app. All titles, posters and artwork belong to their resp
 Brave Shields blocks many web ads and trackers, so opening titles and trailers is cleaner. It is not a guarantee: ads inserted into the video stream by a service, including ad-supported plans, can still appear.
 
 ## Features
-- "Featured for you" carousel of the latest movies across platforms, advancing every 3 seconds.
-- Upcoming trailers with muted preview; tap to open on YouTube.
-- Hover, tap or click a poster for a popup with a muted trailer, platform buttons and library actions.
-- TV-style layout: platform tabs, app tiles, full-width hero, clock and full screen.
-- New releases per platform: movies from the last 90 days, series with episodes aired in the last 30 days.
+
+### Home
+- "Featured for you" banner of the latest movies across platforms, advancing every 3 seconds.
+- Upcoming trailers with a muted preview; tap to open on YouTube.
 - Top 10, movie and series rows with platform, language, genre and year filters.
-- Optional "Mature Audience · 18+" row (erotic-tagged titles) at the end of Home. Off by default, switched on in Settings.
+- New releases per platform: movies from the last 90 days, series with episodes aired in the last 30 days.
+- Rows load more titles as you scroll, up to what TMDB has for that filter.
+- Optional "Mature Audience · 18+" row (erotic-tagged titles) at the end of Home. Off by default.
+
+### Titles
+- Click or tap a heart to add to the watchlist.
+- Desktop and tablet: a popup with a muted trailer, then a full details view.
+- Phone: the details view opens directly.
+- Details view: trailer, platform buttons, Watchlist, Watching and Watched, cast, genres and an extending "More like this" grid.
+
+### Search
+- Search with quick Watchlist and Watching actions.
 - Voice search. Chrome, Edge and Safari use the browser's speech service. Brave runs speech recognition on the device (English).
-- Search, details page (cast, rating, seasons, trailer, More like this).
+
+### Library
 - Queued (with Up next), Currently watching, Watched, Lists and Recently opened.
-- Lists with cover collage, add titles inside a list, one-tap film series import.
+- Lists with cover collage, adding titles inside a list and one-tap film series import.
 - New-episode marker on saved series.
-- Settings: hide platforms, default language, autoplay, backup, Google sign-in sync.
-- Installable to the home screen. Phone, tablet and desktop layouts.
+- Backup export and import, and optional Google sign-in sync.
+
+### Shortcuts
+- A floating button holds four links to sites you choose (HTTPS only), with their icons. They sync with the library.
+
+### Devices
+- TV-style layout: platform tabs, app tiles, full-width banner, clock and full screen.
+- Glass arrows on rows and the banner for mouse users; swipe on touch screens.
+- Phone: bottom navigation with full Watchlist and Profile pages.
+- TV remote and keyboard: arrow keys move focus, Enter selects.
+- Navigation sounds, on by default on Android TV and switchable in Settings.
+- Smooth wheel scrolling on desktop.
+- Installable to the home screen.
+
+### Settings
+- Hide platforms, default language, trailer autoplay and navigation sounds.
 
 ## Setup
 You need a free GitHub, Vercel and TMDB account.
@@ -113,7 +138,7 @@ Row level security keeps each account's data private. Never commit the Google cl
 | `vendor/tinyasr/` | tinyasr WebAssembly build and licence |
 | `js/profile.js` | Profile picture |
 | `js/player.js`, `preview.js` | Trailer player and hover preview |
-| `js/config.js`, `ui.js`, `remote.js` | Platforms, shared UI, arrow keys |
+| `js/config.js`, `ui.js`, `remote.js` | Platforms, shared UI and row arrows, remote keys |
 | `js/sound.js` | Remote navigation sounds, on by default on Android TV |
 
 ## Limitations
