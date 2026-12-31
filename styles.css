@@ -2,6 +2,11 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; padding-bottom: 32px; }
+/* Two faint lights that travel the screen edges clockwise from opposite corners. Only transform is animated. */
+body::before, body::after { content: ""; position: fixed; z-index: -1; top: -40vmax; left: -40vmax; width: 80vmax; height: 80vmax; pointer-events: none; background: radial-gradient(closest-side, rgba(86, 132, 255, .2), transparent); animation: glow-orbit 36s linear infinite; }
+body::after { background: radial-gradient(closest-side, rgba(160, 92, 255, .17), transparent); animation-delay: -18s; }
+@keyframes glow-orbit { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(100vw, 0); } 50% { transform: translate(100vw, 100vh); } 75% { transform: translate(0, 100vh); } }
+@media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } body::after { transform: translate(100vw, 100vh); } }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid #82b4ff; outline-offset: 2px; }
