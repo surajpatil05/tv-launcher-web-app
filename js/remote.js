@@ -4,6 +4,12 @@ export function enableRemoteKeys() {
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     const current = document.activeElement;
     if (!step || ['INPUT', 'SELECT', 'TEXTAREA'].includes(current.tagName)) return;
+    // A TV remote starts with nothing focused, so begin at the first thing on screen.
+    if (current === document.body) {
+      e.preventDefault();
+      (document.querySelector('.slide:not([inert]) .btn') || document.querySelector('.tab'))?.focus();
+      return;
+    }
     const from = current.getBoundingClientRect();
     const [dx, dy] = step;
     let best = null;

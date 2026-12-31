@@ -10,6 +10,7 @@ import { enableVoice } from './voice.js';
 import { showDetails } from './details.js';
 import { showSettings } from './settings.js';
 import { enableRemoteKeys } from './remote.js';
+import { startSync } from './sync.js';
 
 let view = 'home';
 
@@ -22,14 +23,15 @@ function setView(next) {
   closePreview();
   view = next;
   document.querySelectorAll('.view').forEach((n) => { n.hidden = n.id !== `view-${view}`; });
-  document.querySelectorAll('.nav-tab').forEach((n) => n.classList.toggle('active', n.dataset.view === view));
+  document.querySelectorAll('[data-view]').forEach((n) => n.classList.toggle('active', n.dataset.view === view));
   document.querySelector('.app-header').classList.toggle('on-watchlist', view === 'watchlist');
   if (view === 'watchlist') renderWatchlist();
   window.scrollTo(0, 0);
 }
 
 function updateCount() {
-  $('queue-count').textContent = String(store.byStatus('queued').length);
+  const count = String(store.byStatus('queued').length);
+  document.querySelectorAll('.queue-count').forEach((n) => { n.textContent = count; });
 }
 
 async function load({ fresh = false } = {}) {
@@ -61,10 +63,17 @@ enableVoice($('mic'), $('search-input'));
 onCard(attachPreview);
 onPeek(openPreview);
 onToastView((tab) => { setTab(tab); setView('watchlist'); });
-document.querySelectorAll('.nav-tab').forEach((b) => { b.onclick = () => setView(b.dataset.view); });
+document.querySelectorAll('[data-view]:not(.view)').forEach((b) => { b.onclick = () => setView(b.dataset.view); });
 $('brand').onclick = (e) => { e.preventDefault(); setView('home'); };
 $('refresh').onclick = () => { load({ fresh: true }); toast('Refreshing'); };
-$('settings').onclick = () => { closePreview(); showSettings(() => { tabs(); load({ fresh: true }); }); };
+const openSettings = () => { closePreview(); showSettings(() => { tabs(); load({ fresh: true }); }); };
+$('settings').onclick = openSettings;
+$('dock-settings').onclick = openSettings;
+$('dock-search').onclick = (e) => {
+  e.stopPropagation();
+  $('search').classList.add('open');
+  $('search-input').focus();
+};
 $('fullscreen').onclick = () => {
   const action = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
   action?.catch((e) => console.debug('fullscreen refused', e));
@@ -78,4 +87,6 @@ setupSearch();
 enableRemoteKeys();
 updateCount();
 renderCurrent();
+// Sign-in is finished first so the redirect code is removed from the address bar early.
+startSync();
 load();

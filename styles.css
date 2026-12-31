@@ -269,3 +269,68 @@ summary { min-height: 40px; display: flex; align-items: center; cursor: pointer;
 .quick { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .quick[aria-pressed="true"] { border-color: var(--accent); background: #a9c8ff2e; }
 @media (max-width: 480px) { .quick-actions { flex-direction: column; } }
+
+/* Motion */
+.row { overscroll-behavior-x: contain; }
+.card, .apps .app-tile, .similar { transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.card:active, .apps .app-tile:active, .btn:active, .similar:active { transform: scale(.97); }
+.btn, .tab, .chip, .round, .segment, .dock button { transition: background-color .2s, color .2s, transform .15s; -webkit-tap-highlight-color: transparent; }
+img.fade { opacity: 0; transition: opacity .35s ease; }
+img.fade.loaded { opacity: 1; }
+.view:not([hidden]) { animation: rise .3s ease both; }
+.preview { animation: pop .2s cubic-bezier(.2,.8,.2,1) both; }
+dialog[open] { animation: pop .25s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes rise { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* Screen fixes */
+.badge { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; }
+.mic { flex-basis: 44px; height: 44px; margin-right: -4px; }
+.slide { min-height: clamp(340px, min(62vh, 56vw), 620px); }
+@media (pointer: coarse) { .dots button { width: 28px; height: 44px; } .dots { bottom: 2px; } .quick { min-height: 44px; } }
+@media (min-width: 1700px) {
+  body { font-size: 18px; }
+  h2 { font-size: 26px; }
+  .title { font-size: 16px; }
+  .meta { font-size: 13px; }
+  .tab { font-size: 18px; min-height: 48px; }
+  :focus-visible { outline-width: 4px; outline-color: #fff; }
+}
+
+/* More like this */
+.similar { flex: 0 0 120px; display: flex; flex-direction: column; gap: 4px; padding: 0; border: 0; background: transparent; text-align: left; }
+.similar img, .similar .placeholder { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; }
+.similar strong { font-size: 12px; }
+.similar small { color: var(--muted); font-size: 11px; }
+.similar:hover, .similar:focus-visible { transform: scale(1.05); }
+.steps { padding-left: 20px; font-size: 13px; line-height: 1.6; }
+.steps .quick { min-height: 32px; }
+
+/* Phone: one row header with a bottom bar */
+.dock { display: none; }
+@media (max-width: 760px) {
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .app-header { position: sticky; display: flex; gap: 8px; padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: 8px; }
+  .head-left { display: flex; flex: 1; }
+  .platform-tabs { flex: 1; }
+  .head-right { display: none; }
+  .search { display: none; }
+  .search.open, .search.open:focus-within { display: flex; position: absolute; left: var(--pad); right: var(--pad); width: auto; top: calc(6px + env(safe-area-inset-top)); z-index: 6; }
+  .dock { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; inset: auto 0 0; z-index: 40; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #0b0f17f7; }
+  .dock button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; }
+  .dock button.active { color: var(--text); background: #ffffff14; }
+  .dock svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .dock span { position: absolute; margin: -22px 0 0 30px; padding: 0 5px; border-radius: 8px; background: #2f6fed; color: #fff; font-size: 10px; }
+  .dock button { position: relative; }
+  .toast { inset: auto 10px calc(76px + env(safe-area-inset-bottom)) auto; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .app-header { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .brand, .head-right { grid-row: 1; }
+  .head-right { grid-column: 3; }
+  .search, .search:focus-within { grid-row: 1; grid-column: 2; }
+  .platform-tabs { grid-row: 2; grid-column: 1 / -1; }
+  .clock { display: none; }
+}

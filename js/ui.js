@@ -17,9 +17,9 @@ export const external = (href, props = {}, ...children) =>
   el('a', { href, target: '_blank', rel: 'noopener noreferrer', ...props }, ...children);
 
 export function image(path, width, alt = '') {
-  return path
-    ? el('img', { src: `${IMG}${width}${path}`, alt, loading: 'lazy' })
-    : el('div', { className: 'placeholder', textContent: alt || 'No image' });
+  if (!path) return el('div', { className: 'placeholder', textContent: alt || 'No image' });
+  const show = (e) => e.currentTarget.classList.add('loaded');
+  return el('img', { className: 'fade', alt, loading: 'lazy', decoding: 'async', onload: show, onerror: show, src: `${IMG}${width}${path}` });
 }
 
 export const services = (item) => (item.providers || []).map(serviceByLabel).filter(Boolean);

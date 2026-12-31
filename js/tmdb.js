@@ -214,6 +214,16 @@ export async function details(item) {
   };
 }
 
+// Titles that can be watched in India are listed first.
+export async function recommendations(item) {
+  const { results = [] } = await tmdb(`/${item.mediaType}/${item.id}/recommendations`);
+  const found = await withProviders(results
+    .filter((r) => r.poster_path && !r.adult)
+    .slice(0, 12)
+    .map((r) => normalise(r, item.mediaType)));
+  return found.sort((a, b) => Number(!!b.providers.length) - Number(!!a.providers.length));
+}
+
 export async function hasNewEpisode(item) {
   const data = await tmdb(`/tv/${item.id}`);
   const aired = data.last_episode_to_air?.air_date;

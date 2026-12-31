@@ -1,41 +1,92 @@
-// Optional manual sync with a Supabase project the user owns (see supabase/schema.sql).
-// Manual push and pull avoids silent merge conflicts between devices.
+// Automatic two-way sync of the library (see supabase/schema.sql).
+import { accessToken, api, completeSignIn, isConfigured, session, signOut } from './auth.js';
 import { load, save } from './storage.js';
+import * as store from './store.js';
+import { toast } from './ui.js';
 
-export const config = () => load('tvSync', { url: '', anonKey: '', email: '' });
+const DELAY = 2000;
+let running = null;
+let queued = false;
+let timer;
+let state = '';
 
-async function call(path, { body, token, method = 'POST', headers = {} } = {}) {
-  const { url, anonKey } = config();
-  const res = await fetch(`${url.replace(/\/$/, '')}${path}`, {
-    method,
-    headers: { apikey: anonKey, 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  if (!res.ok) throw new Error(`Sync failed (${res.status}).`);
-  const text = await res.text();
-  return text ? JSON.parse(text) : null;
+export const status = () => state;
+
+function report(text) {
+  state = text;
+  document.dispatchEvent(new CustomEvent('cloud'));
 }
 
-// The password is used once to get a token and is never stored.
-async function signIn({ url, anonKey, email, password }) {
-  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(url)) throw new Error('Enter your https://<project>.supabase.co URL.');
-  save('tvSync', { url, anonKey, email });
-  const session = await call('/auth/v1/token?grant_type=password', { body: { email, password } });
-  return { token: session.access_token, userId: session.user.id };
-}
-
-export async function push(credentials, data) {
-  const { token, userId } = await signIn(credentials);
-  await call('/rest/v1/launcher_library?on_conflict=user_id', {
+async function run() {
+  const current = session();
+  const token = await accessToken();
+  const rows = await api('/rest/v1/launcher_library?select=data', { method: 'GET', token });
+  const remote = rows?.[0]?.data;
+  const local = remote ? store.mergeRemote(remote) : store.snapshot();
+  if (remote && store.fingerprint(local) === store.fingerprint(remote)) return;
+  await api('/rest/v1/launcher_library?on_conflict=user_id', {
     token,
     headers: { Prefer: 'resolution=merge-duplicates' },
-    body: { user_id: userId, data, updated_at: new Date().toISOString() },
+    body: { user_id: current.user.id, data: local, updated_at: new Date().toISOString() },
   });
 }
 
-export async function pull(credentials) {
-  const { token } = await signIn(credentials);
-  const rows = await call('/rest/v1/launcher_library?select=data', { token, method: 'GET' });
-  if (!rows?.length) throw new Error('Nothing in the cloud yet. Push from your main device first.');
-  return rows[0].data;
+export function syncNow() {
+  if (!isConfigured() || !session()) return Promise.resolve(false);
+  if (running) {
+    queued = true;
+    return running;
+  }
+  report('Syncing\u2026');
+  running = run()
+    .then(() => {
+      report(`Synced at ${new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`);
+      return true;
+    })
+    .catch((e) => {
+      console.debug('sync failed', e);
+      report(e.message);
+      return false;
+    })
+    .finally(() => {
+      running = null;
+      if (queued) {
+        queued = false;
+        schedule();
+      }
+    });
+  return running;
+}
+
+function schedule() {
+  clearTimeout(timer);
+  timer = setTimeout(syncNow, DELAY);
+}
+
+// Stops one account's library from silently merging into another.
+async function claimDevice() {
+  const owner = `${session().url}:${session().user.id}`;
+  const previous = load('tvSyncOwner', null);
+  if (previous && previous !== owner && !store.isEmpty()
+    && !window.confirm(`This device holds another account's library. Merge it into ${session().user.email}?`)) {
+    await signOut();
+    return;
+  }
+  save('tvSyncOwner', owner);
+}
+
+export async function startSync() {
+  try {
+    if (await completeSignIn()) {
+      await claimDevice();
+      if (session()) toast(`Signed in as ${session().user.email}`);
+    }
+  } catch (e) {
+    console.debug('sign in failed', e);
+    toast(`Sign in failed: ${e.message}`);
+  }
+  document.addEventListener('library', schedule);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(); });
+  window.addEventListener('online', schedule);
+  await syncNow();
 }

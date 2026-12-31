@@ -1,7 +1,7 @@
 import { SERVICES, LANGUAGES } from './config.js';
 import { getKey, setKey, settings, saveSettings } from './storage.js';
 import * as store from './store.js';
-import * as sync from './sync.js';
+import { cloudGroup } from './cloud.js';
 import { el, button, external, dialog, toast } from './ui.js';
 
 const fail = (e) => { console.debug('settings action failed', e); toast(e.message); };
@@ -56,18 +56,11 @@ export function showSettings(reload) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const saved = sync.config();
-  const field = (placeholder, value, type = 'text') => el('input', { placeholder, value, type, ariaLabel: placeholder, autocomplete: 'off' });
-  const url = field('Supabase project URL', saved.url);
-  const anonKey = field('Supabase anon key', saved.anonKey);
-  const email = field('Email', saved.email, 'email');
-  const password = field('Password (not stored)', '', 'password');
-  const creds = () => ({ url: url.value.trim(), anonKey: anonKey.value.trim(), email: email.value.trim(), password: password.value });
-
   const group = (title, ...children) => el('section', { className: 'group' }, el('h3', { textContent: title }), ...children);
   const setting = (label, hint, control) => el('label', { className: 'setting' },
     el('span', {}, el('strong', { textContent: label }), el('small', { textContent: hint })), control);
 
+  const cloud = cloudGroup();
   const node = dialog('settings', el('h2', { textContent: 'Settings' }),
     group('Your platforms', el('div', { className: 'pills' }, ...platforms)),
     group('Playback and discovery',
@@ -77,23 +70,15 @@ export function showSettings(reload) {
     group('TMDB account', key,
       external('https://www.themoviedb.org/settings/api', { textContent: 'Get a free key' })),
     group('Backup',
-      el('div', { className: 'toolbar' }, button('Export', download, { className: 'btn' }), button('Import', () => file.click(), { className: 'btn' }), file),
-      el('details', {}, el('summary', { textContent: 'Sync between devices (optional)' }),
-        url, anonKey, email, password,
-        el('div', { className: 'toolbar' },
-          button('Push this device', async () => {
-            try { await sync.push(creds(), JSON.parse(store.exportData())); toast('Pushed to cloud'); } catch (e) { fail(e); }
-          }, { className: 'btn' }),
-          button('Pull from cloud', async () => {
-            if (!window.confirm('Replace the library on this device with the cloud copy?')) return;
-            try { store.replace(await sync.pull(creds())); toast('Pulled from cloud'); } catch (e) { fail(e); }
-          }, { className: 'btn' })))),
+      el('div', { className: 'toolbar' }, button('Export', download, { className: 'btn' }), button('Import', () => file.click(), { className: 'btn' }), file)),
+    cloud,
     el('div', { className: 'tip' },
       el('strong', { textContent: 'Recommended browser: Brave' }),
       el('p', { textContent: 'Brave Shields blocks many ads and trackers. Ads built into a video stream can still appear.' }),
       external('https://brave.com/download/', { textContent: 'Get Brave' })));
   node.onclose = () => {
     node.remove();
+    cloud.dispose();
     if (changed) reload();
   };
 }

@@ -1,3 +1,7 @@
+// Optional shared sync project. Fill both to let visitors sign in without any setup.
+// Only the publishable (anon) key belongs here, never the service_role or secret key.
+export const SYNC_DEFAULT = { url: '', anonKey: '' };
+
 export const API = 'https://api.themoviedb.org/3';
 export const IMG = 'https://image.tmdb.org/t/p/';
 export const REGION = 'IN';

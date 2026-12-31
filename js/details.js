@@ -1,13 +1,26 @@
 import { IMG } from './config.js';
 import { addRecent } from './storage.js';
-import { details } from './tmdb.js';
-import { el, external, dialog, services, hrefFor } from './ui.js';
+import { details, recommendations } from './tmdb.js';
+import { el, button, external, dialog, services, hrefFor, image, shelf, section } from './ui.js';
 
 export async function showDetails(item) {
   const body = el('div', {}, el('p', { textContent: 'Loading\u2026' }));
   const banner = el('div', { className: 'banner' });
   if (item.backdrop) banner.style.backgroundImage = `url(${IMG}w780${item.backdrop})`;
-  dialog('details', banner, el('h2', { textContent: item.title }), body);
+  const more = el('div', {});
+  const node = dialog('details', banner, el('h2', { textContent: item.title }), body, more);
+
+  // Loads separately so the details never wait for it.
+  recommendations(item).then((found) => {
+    if (!found.length || !node.isConnected) return;
+    const tiles = found.map((next) => {
+      const tile = button('', () => { node.close(); showDetails(next); }, { className: 'similar', ariaLabel: `Details: ${next.title}` });
+      tile.append(image(next.poster, 'w185'), el('strong', { textContent: next.title }),
+        el('small', { textContent: services(next).map((s) => s.label).join(', ') || 'Availability unknown' }));
+      return tile;
+    });
+    more.replaceChildren(section('More like this', shelf(tiles)));
+  }).catch((e) => console.debug('recommendations failed', e));
 
   const links = () => el('div', { className: 'toolbar' }, ...(services(item).length ? services(item) : [null]).map((s) =>
     external(hrefFor(item, s), { className: 'btn solid', onclick: () => addRecent(item),

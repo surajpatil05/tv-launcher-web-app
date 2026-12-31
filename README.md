@@ -29,11 +29,11 @@ Brave Shields blocks many web ads and trackers, so opening titles and trailers i
 - Top 10, movie and series rows with platform, language, genre and year filters.
 - Optional 18+ row of erotic-tagged titles at the end of Home. Off by default, switched on in Settings.
 - Voice search. Uses the browser's speech service, or an on-device Whisper model where there is none (Brave).
-- Search, details page (cast, rating, seasons, trailer).
+- Search, details page (cast, rating, seasons, trailer, More like this).
 - Queued (with Up next), Currently watching, Watched, Lists and Recently opened.
 - Lists with cover collage, add titles inside a list, one-tap film series import.
 - New-episode marker on saved series.
-- Settings: hide platforms, default language, autoplay, backup, optional sync.
+- Settings: hide platforms, default language, autoplay, backup, Google sign-in sync.
 - Installable to the home screen. Phone, tablet and desktop layouts.
 
 ## Setup
@@ -77,12 +77,16 @@ Opening `index.html` as a file does not work. Paste your TMDB credential in Sett
 
 
 ## Sync between devices (optional)
+Sign in with Google and your watchlist, Watching, Watched and lists sync on their own. The TMDB key and settings stay on each device.
+
 1. Create a free Supabase project. Free projects pause after a period of inactivity.
 2. Run `supabase/schema.sql` in the SQL editor.
-3. In Authentication, add a user with email and password.
-4. In Settings, enter the project URL, anon key, email and password, then Push from one device and Pull on the other.
+3. In Google Cloud, create an OAuth client of type **Web application**. Add your site as an authorised JavaScript origin, and the callback URL shown on Supabase's Google provider page as an authorised redirect URI. While the consent screen is in testing, add each user as a test user.
+4. In Supabase, enable **Authentication > Sign In / Providers > Google** with that client ID and secret.
+5. In **Authentication > URL Configuration**, set the Site URL and add your site to the redirect URLs.
+6. On your site, open **Settings > Sync across devices**, enter the project URL and publishable (anon) key, then **Sign in with Google**. Repeat this step on each device.
 
-Sync is manual. Pull replaces the library on that device. Never use the `service_role` key here.
+To spare visitors the setup, the site owner can fill `SYNC_DEFAULT` in `js/config.js`. Row level security keeps each account's data private. Never use the `service_role` or secret key.
 
 ## Project layout
 | Path | Purpose |
@@ -91,8 +95,9 @@ Sync is manual. Pull replaces the library on that device. Never use the `service
 | `js/home.js`, `featured.js`, `trailers.js`, `adult.js` | Home screen |
 | `js/watchlist.js`, `picker.js`, `details.js`, `settings.js` | Pages and dialogs |
 | `js/tmdb.js` | TMDB requests, cached |
-| `js/store.js`, `storage.js`, `sync.js` | Saved data |
-| `js/voice.js`, `whisper.js` | Voice search |
+| `js/store.js`, `storage.js` | Saved data and merge rules |
+| `js/auth.js`, `sync.js`, `cloud.js` | Google sign-in, sync, its settings |
+| `js/voice.js`, `whisper.js`, `whisper.worker.js` | Voice search |
 | `js/player.js`, `preview.js` | Trailer player and hover preview |
 | `js/config.js`, `ui.js`, `remote.js` | Platforms, shared UI, arrow keys |
 
