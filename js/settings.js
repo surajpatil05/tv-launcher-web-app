@@ -71,7 +71,7 @@ function buildSettings() {
     group('Playback and discovery',
       setting('Default language', 'Used on the home screen', language),
       setting('Trailer previews', 'Autoplay muted', autoplay),
-      setting('Navigation sounds', 'Plays with a TV remote or keyboard', sounds),
+      setting('Navigation sounds', 'Remote, keyboard, mouse and touch', sounds),
       setting(ADULT_ROW.title, `${ADULT_ROW.subtitle}. Shown at the end of Home.`, adult)),
     group('TMDB account', key,
       external('https://www.themoviedb.org/settings/api', { textContent: 'Get a free key' })),
