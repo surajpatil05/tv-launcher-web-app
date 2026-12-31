@@ -114,6 +114,7 @@ Row level security keeps each account's data private. Never commit the Google cl
 | `js/profile.js` | Profile picture |
 | `js/player.js`, `preview.js` | Trailer player and hover preview |
 | `js/config.js`, `ui.js`, `remote.js` | Platforms, shared UI, arrow keys |
+| `js/sound.js` | Navigation sounds |
 
 ## Limitations
 - Availability comes from TMDB's JustWatch data, is region-specific and can be out of date.

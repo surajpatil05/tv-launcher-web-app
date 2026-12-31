@@ -1,3 +1,4 @@
+import { playSound } from './sound.js';
 import { ADULT_ROW, SERVICES, LANGUAGES } from './config.js';
 import { getKey, setKey, settings, saveSettings } from './storage.js';
 import * as store from './store.js';
@@ -31,6 +32,9 @@ function buildSettings() {
 
   const autoplay = el('input', { type: 'checkbox', className: 'switch', checked: current.autoplay });
   autoplay.onchange = () => { saveSettings({ autoplay: autoplay.checked }); changed = true; };
+
+  const sounds = el('input', { type: 'checkbox', className: 'switch', checked: current.sounds });
+  sounds.onchange = () => { saveSettings({ sounds: sounds.checked }); playSound('select'); };
 
   const adult = el('input', { type: 'checkbox', className: 'switch', checked: current.adult });
   adult.onchange = () => {
@@ -67,6 +71,7 @@ function buildSettings() {
     group('Playback and discovery',
       setting('Default language', 'Used on the home screen', language),
       setting('Trailer previews', 'Autoplay muted', autoplay),
+      setting('Navigation sounds', 'Plays with a TV remote or keyboard', sounds),
       setting(ADULT_ROW.title, `${ADULT_ROW.subtitle}. Shown at the end of Home.`, adult)),
     group('TMDB account', key,
       external('https://www.themoviedb.org/settings/api', { textContent: 'Get a free key' })),

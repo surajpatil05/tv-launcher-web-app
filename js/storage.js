@@ -26,7 +26,7 @@ export function setKey(value) {
   try { localStorage.setItem('tmdbKey', value); } catch (e) { console.debug('storage write failed', e); }
 }
 
-const DEFAULTS = { hidden: [], language: '', autoplay: true, adult: false };
+const DEFAULTS = { hidden: [], language: '', autoplay: true, adult: false, sounds: true };
 export const settings = () => ({ ...DEFAULTS, ...load('tvSettings', {}) });
 export const saveSettings = (patch) => save('tvSettings', { ...settings(), ...patch });
 
