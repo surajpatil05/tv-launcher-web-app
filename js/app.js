@@ -11,6 +11,7 @@ import { showDetails } from './details.js';
 import { showSettings, renderProfile } from './settings.js';
 import { enableRemoteKeys } from './remote.js';
 import { startSync } from './sync.js';
+import { enableMomentum, toTop } from './momentum.js';
 import { watchProfile } from './profile.js';
 
 let view = 'home';
@@ -32,7 +33,7 @@ function setView(next) {
   document.querySelector('.app-header').classList.toggle('on-watchlist', view === 'watchlist');
   if (view === 'watchlist') renderWatchlist();
   if (view === 'profile') leaveProfile = renderProfile($('view-profile'), () => { tabs(); load({ fresh: true }); });
-  window.scrollTo(0, 0);
+  toTop();
 }
 
 // The back button returns from a tab to Home before it leaves the site.
@@ -113,6 +114,7 @@ setInterval(tick, 15000);
 setupSearch();
 watchProfile();
 enableRemoteKeys();
+enableMomentum();
 updateCount();
 renderCurrent();
 // Sign-in is finished first so the redirect code is removed from the address bar early.
