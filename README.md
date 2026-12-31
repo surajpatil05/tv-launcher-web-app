@@ -96,6 +96,7 @@ Row level security keeps each account's data private. Never commit the Google cl
 |---|---|
 | `js/app.js` | Startup, navigation, search |
 | `js/home.js`, `featured.js`, `trailers.js`, `adult.js` | Home screen |
+| `js/glide.js` | Eased row paging |
 | `js/watchlist.js`, `picker.js`, `details.js`, `settings.js` | Pages and dialogs |
 | `js/tmdb.js` | TMDB requests, cached |
 | `js/store.js`, `storage.js` | Saved data and merge rules |

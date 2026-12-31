@@ -28,8 +28,9 @@ export function enableRemoteKeys() {
     });
     if (best) {
       e.preventDefault();
-      best.focus();
-      best.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      best.focus({ preventScroll: true });
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      best.scrollIntoView({ behavior, block: 'nearest', inline: 'nearest' });
     }
   });
 }

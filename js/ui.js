@@ -2,6 +2,7 @@
 import { IMG, serviceByLabel } from './config.js';
 import * as store from './store.js';
 import { addRecent } from './storage.js';
+import { glide } from './glide.js';
 
 export const $ = (id) => document.getElementById(id);
 
@@ -168,7 +169,7 @@ export function card(item, { actions = [] , service } = {}) {
 // Horizontal strip with arrow buttons; arrows hide at either end.
 export function shelf(nodes, className = 'row') {
   const list = el('div', { className }, ...nodes);
-  const step = (d) => list.scrollBy({ left: d * list.clientWidth * 0.85, behavior: 'smooth' });
+  const step = (d) => glide(list, d);
   const prev = button('\u2039', () => step(-1), { className: 'arrow prev', ariaLabel: 'Scroll left', tabIndex: -1 });
   const next = button('\u203a', () => step(1), { className: 'arrow next', ariaLabel: 'Scroll right', tabIndex: -1 });
   const update = () => {
