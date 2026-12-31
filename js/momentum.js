@@ -7,7 +7,7 @@ export function enableMomentum() {
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   lenis = new Lenis({
     autoRaf: true,
-    lerp: 0.08,
+    lerp: 0.12,
     // Overlays scroll on their own.
     prevent: (node) => node.matches?.('dialog, .preview, .suggestions'),
     // Sideways swipes stay native for the rows, and ctrl+wheel still zooms.
