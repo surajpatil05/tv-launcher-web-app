@@ -28,7 +28,7 @@ Brave Shields blocks many web ads and trackers, so opening titles and trailers i
 - New releases per platform: movies from the last 90 days, series with episodes aired in the last 30 days.
 - Top 10, movie and series rows with platform, language, genre and year filters.
 - Optional "Mature Audience · 18+" row (erotic-tagged titles) at the end of Home. Off by default, switched on in Settings.
-- Voice search through the browser's speech service. Works in Chrome, Edge and Safari, not in Brave.
+- Voice search. Chrome, Edge and Safari use the browser's speech service. Brave runs speech recognition on the device (English).
 - Search, details page (cast, rating, seasons, trailer, More like this).
 - Queued (with Up next), Currently watching, Watched, Lists and Recently opened.
 - Lists with cover collage, add titles inside a list, one-tap film series import.
@@ -65,7 +65,7 @@ Open your site, click the gear (**Settings**), paste the value under **TMDB acco
 The key is stored only in your browser, so enter it once per device. Never commit it or add it to the code.
 
 ### Voice search
-No key or setup is needed. Allow microphone access when asked. It uses the browser's speech service, so it does not work in Brave.
+No key or setup is needed. Allow microphone access when asked. Brave has no speech service, so there [tinyasr](https://github.com/dkaraush/tinyasr) (Apache 2.0) runs inside the page. The first tap downloads about 35 MB; after that the audio is processed on your device.
 
 ## Run locally
 ```
@@ -101,6 +101,8 @@ Row level security keeps each account's data private. Never commit the Google cl
 | `js/store.js`, `storage.js` | Saved data and merge rules |
 | `js/auth.js`, `sync.js`, `cloud.js` | Google sign-in, sync, its settings |
 | `js/voice.js` | Voice search |
+| `js/asr.js`, `js/asr.worker.js`, `js/pcm.worklet.js` | On-device speech recognition |
+| `vendor/tinyasr/` | tinyasr WebAssembly build and licence |
 | `js/profile.js` | Profile picture |
 | `js/player.js`, `preview.js` | Trailer player and hover preview |
 | `js/config.js`, `ui.js`, `remote.js` | Platforms, shared UI, arrow keys |

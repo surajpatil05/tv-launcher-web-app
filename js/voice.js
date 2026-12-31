@@ -1,4 +1,5 @@
 // Voice search through the browser's speech service (Google's in Chrome).
+// Brave has no such service, so there it runs on the device.
 import { toast } from './ui.js';
 
 const ERRORS = {
@@ -6,6 +7,13 @@ const ERRORS = {
   'no-speech': 'No speech heard',
   network: 'Voice search could not reach the speech service',
 };
+
+function dictationHint() {
+  const agent = navigator.userAgent;
+  if (/Android|iPhone|iPad/.test(agent)) return 'Tap the mic on your keyboard and speak';
+  if (/Windows/.test(agent)) return 'Press Windows + H and speak';
+  return 'Turn on your system dictation and speak';
+}
 
 export function enableVoice(mic, input) {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -50,10 +58,46 @@ export function enableVoice(mic, input) {
     listening(true);
   }
 
+  let busy = false;
+
+  async function startOnDevice() {
+    if (busy) return;
+    busy = true;
+    try {
+      const asr = await import('./asr.js');
+      if (!(await asr.downloaded())) {
+        toast('Downloading the voice model (about 35 MB, only once)');
+        await asr.prepare();
+        return toast('Voice search is ready. Press the mic again');
+      }
+      input.value = '';
+      input.focus();
+      stop = await asr.listen({
+        onText: (text) => {
+          input.value = text.replace(/[.,!?]+$/, '');
+          input.dispatchEvent(new Event('input'));
+        },
+        onEnd: (text, error) => {
+          stop = null;
+          listening(false);
+          if (error) console.warn('on-device voice search failed', error);
+          if (!text) toast(error ? dictationHint() : ERRORS['no-speech']);
+        },
+      });
+      listening(true);
+    } catch (e) {
+      console.warn('on-device voice search failed', e);
+      input.focus();
+      toast(e.name === 'NotAllowedError' ? ERRORS['not-allowed'] : dictationHint());
+    } finally {
+      busy = false;
+    }
+  }
+
   mic.onclick = () => {
     if (stop) return stop();
     // Brave exposes the API but has no speech service behind it.
-    if (navigator.brave) return toast('Brave blocks voice search. Use Chrome, Edge or Safari, or type.');
+    if (navigator.brave) return startOnDevice();
     input.value = '';
     input.focus();
     try {

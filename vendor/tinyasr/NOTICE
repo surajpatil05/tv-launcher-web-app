@@ -1,0 +1,4 @@
+tinyasr by Telegram, Apache License 2.0.
+Source: https://github.com/dkaraush/tinyasr at commit c2e03f26442ab2e4b9e14c3919a85eede2f86d84
+The .wasm files are copied unchanged. js/asr.worker.js and js/pcm.worklet.js are adapted from web/index.html.
+Voice activity detection uses Silero VAD (MIT), downloaded at run time.
