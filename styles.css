@@ -400,3 +400,4 @@ dialog.details { width: min(960px, calc(100vw - 32px)); max-height: 92dvh; paddi
 
 /* Profile page */
 #view-profile { padding: 0 var(--pad); }
+.similar-end { height: 1px; }

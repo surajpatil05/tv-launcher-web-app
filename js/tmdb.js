@@ -223,11 +223,10 @@ export async function details(item) {
 }
 
 // Titles that can be watched in India are listed first.
-export async function recommendations(item) {
-  const { results = [] } = await tmdb(`/${item.mediaType}/${item.id}/recommendations`);
+export async function recommendations(item, page = 1) {
+  const { results = [] } = await tmdb(`/${item.mediaType}/${item.id}/recommendations`, { page });
   const found = await withProviders(results
     .filter((r) => r.poster_path && !r.adult)
-    .slice(0, 12)
     .map((r) => normalise(r, item.mediaType)));
   return found.sort((a, b) => Number(!!b.providers.length) - Number(!!a.providers.length));
 }
