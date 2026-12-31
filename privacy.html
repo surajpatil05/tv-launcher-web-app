@@ -17,6 +17,7 @@
     <p>Sign-in is handled by Supabase. It receives your name, email address and profile picture from Google. Your watchlist, Watching, Watched, lists and shortcut links are stored in a Supabase database in Mumbai so your devices can sync. Only your account can read your library through the app. The project owner can access the database to run it. The app does not read your Gmail, Drive or contacts.</p>
     <h2>Other services</h2>
     <ul>
+      <li>Shortcut icons are loaded from the site you added. If it has none, Google's icon service is asked, which receives that site's domain name.</li>
       <li>TMDB receives your searches and title requests.</li>
       <li>YouTube plays trailers and applies its own privacy policy.</li>
       <li>Voice search uses your browser's speech service, which may send audio to the browser maker. In Brave, speech is recognised on your device and the audio is not sent anywhere. The speech model is downloaded from GitHub on first use.</li>

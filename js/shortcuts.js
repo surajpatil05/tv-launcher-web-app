@@ -5,6 +5,35 @@ import { el, button, external, dialog, toast } from './ui.js';
 
 const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 
+// The site's own icons are tried first; Google's icon service is the last resort.
+function iconSources(url) {
+  const { origin, hostname } = new URL(url);
+  return [`${origin}/apple-touch-icon.png`, `${origin}/favicon.ico`,
+    `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(hostname)}`];
+}
+
+// The first letter stays on the bubble until an icon has loaded.
+function addIcon(bubble, url) {
+  const sources = iconSources(url);
+  const icon = el('img', { className: 'site-icon', alt: '', referrerPolicy: 'no-referrer' });
+  const next = () => {
+    const src = sources.shift();
+    if (src) icon.src = src;
+    else {
+      console.debug('no icon found', url);
+      icon.remove();
+    }
+  };
+  icon.onerror = next;
+  icon.onload = () => {
+    // The icon service answers unknown sites with a tiny placeholder globe.
+    if (sources.length === 0 && icon.naturalWidth <= 16) icon.remove();
+    else bubble.classList.add('has-icon');
+  };
+  bubble.append(icon);
+  next();
+}
+
 function edit(index) {
   const current = store.shortcuts()[index];
   const name = el('input', { value: current.name, maxLength: 16, placeholder: 'Name', ariaLabel: 'Name', autocomplete: 'off' });
@@ -61,7 +90,8 @@ export function setupShortcuts() {
       const bubble = item.url
         ? external(item.url, { className: 'bubble', ariaLabel: `Open ${item.name}`, textContent: item.name[0].toUpperCase(), onclick: () => setOpen(false) })
         : button('', () => pick(i), { className: 'bubble empty', ariaLabel: 'Add shortcut' });
-      if (!item.url) bubble.innerHTML = PLUS;
+      if (item.url) addIcon(bubble, item.url);
+      else bubble.innerHTML = PLUS;
       const label = button(item.url ? item.name : 'Add link', () => pick(i), {
         className: 'bubble-label', ariaLabel: item.url ? `Edit ${item.name}` : 'Add shortcut' });
       if (item.url) label.append(el('span', { textContent: '\u270e', ariaHidden: 'true' }));
