@@ -115,3 +115,9 @@ Titles come from the TMDB API (region India). Platform availability is supplied 
 
 ## Attribution
 Streaming availability data by JustWatch. This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The license covers this code only, not TMDB data or images, or any platform's name or logo.
+
+This project is not affiliated with or endorsed by Netflix, Prime Video, JioHotstar, Apple TV, YouTube or MX Player. All trademarks belong to their owners.
