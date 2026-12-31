@@ -1,7 +1,8 @@
 // Eased horizontal paging for arrow clicks. Touch and trackpad scrolling stay native.
-const DURATION = 750;
+const DURATION = 600;
 const running = new WeakMap();
-const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+// Fast start and a long slow tail, so the row seems to coast.
+const ease = (t) => (t === 1 ? 1 : 1 - 2 ** (-8 * t));
 
 // Lands on the start of a tile so a page never begins with a cut-off poster.
 function pageTarget(list, direction, from) {
