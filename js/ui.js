@@ -166,19 +166,21 @@ export function card(item, { actions = [] , service } = {}) {
   return node;
 }
 
-// Tall glass blade for the row arrows. Inline vector so the edges stay sharp when it grows.
-const FIN = 'M37 4C40 2 43 5 42 9L24 106Q22 110 24 114L42 211C43 215 40 218 37 216Q35 215 34 212L7 117Q5 110 7 103L34 8Q35 5 37 4Z';
+// Glass chevron for the row arrows. Drawn as vectors and scaled evenly, so edges stay sharp.
+const CHEVRON = 'M48 9L10 74L48 139';
 
-function fin() {
-  const svg = (tag, attrs) => {
+function chevron() {
+  const svg = (tag, attrs, ...children) => {
     const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
     Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+    node.append(...children);
     return node;
   };
-  const path = (className) => svg('path', { class: className, d: FIN, 'vector-effect': 'non-scaling-stroke' });
-  const root = svg('svg', { viewBox: '0 0 48 220', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
-  root.append(path('fin-edge'), path('fin-glass'));
-  return root;
+  return svg('svg', { viewBox: '0 0 58 148', 'aria-hidden': 'true' },
+    svg('g', {},
+      svg('path', { class: 'chevron-edge', d: CHEVRON }),
+      svg('path', { class: 'chevron-glass', d: CHEVRON }),
+      svg('rect', { class: 'chevron-rim', width: 58, height: 148, mask: 'url(#chevron-rim)' })));
 }
 
 // Horizontal strip with arrow buttons; arrows hide at either end.
@@ -188,8 +190,8 @@ export function shelf(nodes, className = 'row', loadMore = null) {
   const step = (d) => glide(list, d);
   const prev = button('', () => step(-1), { className: 'arrow prev', ariaLabel: 'Scroll left', tabIndex: -1 });
   const next = button('', () => step(1), { className: 'arrow next', ariaLabel: 'Scroll right', tabIndex: -1 });
-  prev.append(fin());
-  next.append(fin());
+  prev.append(chevron());
+  next.append(chevron());
   const update = () => {
     prev.hidden = list.scrollLeft < 8;
     next.hidden = list.scrollLeft + list.clientWidth >= list.scrollWidth - 8;
