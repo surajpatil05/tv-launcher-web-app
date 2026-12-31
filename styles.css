@@ -68,18 +68,16 @@ nav, .actions { display: flex; gap: 6px; }
 .shelf { position: relative; }
 .row { display: flex; gap: 14px; overflow-x: auto; padding: 4px; scrollbar-width: none; }
 .row::-webkit-scrollbar, .track::-webkit-scrollbar { display: none; }
-.arrow { position: absolute; z-index: 5; top: calc(4px + var(--w) * .25); height: min(var(--w), calc(100% - 8px)); width: 60px; padding: 0; border: 0; background: transparent; }
+.arrow { position: absolute; z-index: 5; top: calc(4px + var(--w) * .75 - 74px); width: 58px; height: 148px; padding: 0; border: 0; background: transparent; transition: transform .18s ease; }
 .arrow.prev { left: -26px; }
-.arrow.next { right: -26px; }
-.arrow svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.arrow.next svg { transform: scaleX(-1); }
-.arrow path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.chevron-edge { stroke: #0000004d; stroke-width: 18px; }
-.chevron-glass { stroke: #ffffff52; stroke-width: 16px; }
-.chevron-rim { fill: #fff; }
-.arrow g { opacity: .85; transform-box: fill-box; transform-origin: center; transition: transform .18s ease, opacity .18s ease; }
-.arrow:hover g, .arrow:focus-visible g { transform: scale(1.08); opacity: 1; }
-.shelf:not(:has(.card)) .arrow { top: 4px; }
+.arrow.next { right: -26px; transform: scaleX(-1); }
+.arrow.prev:hover, .arrow.prev:focus-visible { transform: scale(1.07); }
+.arrow.next:hover, .arrow.next:focus-visible { transform: scale(-1.07, 1.07); }
+.arrow .glass { position: absolute; inset: 0; background: linear-gradient(135deg, #ffffff73, #ffffff1f 50%, #ffffff4d); -webkit-backdrop-filter: blur(9px) saturate(1.6) brightness(1.15); backdrop-filter: blur(9px) saturate(1.6) brightness(1.15); }
+.arrow svg { position: absolute; inset: 0; width: 58px; height: 148px; overflow: visible; }
+.arrow path { fill: none; stroke: #ffffffbf; stroke-width: 1.25px; stroke-linejoin: round; }
+.arrow:hover path, .arrow:focus-visible path { stroke: #fff; }
+.shelf:not(:has(.card)) .arrow { top: calc(50% - 74px); scale: .65; }
 main { overflow-x: clip; }
 .nav-tab { position: relative; }
 .nav-tab .queue-count, .dock .queue-count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: linear-gradient(#fff, #aab2bf); color: #101521; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; box-shadow: 0 1px 4px #0009; }

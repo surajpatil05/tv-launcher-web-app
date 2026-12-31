@@ -166,21 +166,21 @@ export function card(item, { actions = [] , service } = {}) {
   return node;
 }
 
-// Glass chevron for the row arrows. Drawn as vectors and scaled evenly, so edges stay sharp.
-const CHEVRON = 'M48 9L10 74L48 139';
+// Frosted glass chevron for the row arrows. The same outline clips the blur and draws the edge,
+// at its natural size, so it stays sharp.
+const CHEVRON = 'M41.09 4.96L3.09 69.96A8 8 0 0 0 3.09 78.04L41.09 143.04A8 8 0 0 0 54.91 134.96L19.27 74L54.91 13.04A8 8 0 0 0 41.09 4.96Z';
 
 function chevron() {
-  const svg = (tag, attrs, ...children) => {
-    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
-    node.append(...children);
-    return node;
-  };
-  return svg('svg', { viewBox: '0 0 58 148', 'aria-hidden': 'true' },
-    svg('g', {},
-      svg('path', { class: 'chevron-edge', d: CHEVRON }),
-      svg('path', { class: 'chevron-glass', d: CHEVRON }),
-      svg('rect', { class: 'chevron-rim', width: 58, height: 148, mask: 'url(#chevron-rim)' })));
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  const path = document.createElementNS(ns, 'path');
+  svg.setAttribute('viewBox', '0 0 58 148');
+  svg.setAttribute('aria-hidden', 'true');
+  path.setAttribute('d', CHEVRON);
+  svg.append(path);
+  const glass = el('span', { className: 'glass' });
+  glass.style.clipPath = `path('${CHEVRON}')`;
+  return [glass, svg];
 }
 
 // Horizontal strip with arrow buttons; arrows hide at either end.
@@ -190,8 +190,8 @@ export function shelf(nodes, className = 'row', loadMore = null) {
   const step = (d) => glide(list, d);
   const prev = button('', () => step(-1), { className: 'arrow prev', ariaLabel: 'Scroll left', tabIndex: -1 });
   const next = button('', () => step(1), { className: 'arrow next', ariaLabel: 'Scroll right', tabIndex: -1 });
-  prev.append(chevron());
-  next.append(chevron());
+  prev.append(...chevron());
+  next.append(...chevron());
   const update = () => {
     prev.hidden = list.scrollLeft < 8;
     next.hidden = list.scrollLeft + list.clientWidth >= list.scrollWidth - 8;
