@@ -1,6 +1,9 @@
-// Optional shared sync project. Fill both to let visitors sign in without any setup.
+// Shared sync project, so visitors sign in without any setup. Row level security protects the data.
 // Only the publishable (anon) key belongs here, never the service_role or secret key.
-export const SYNC_DEFAULT = { url: '', anonKey: '' };
+export const SYNC_DEFAULT = {
+  url: 'https://ypmbmlhnnveyntgroezc.supabase.co',
+  anonKey: 'sb_publishable_S5r-AnFRoQqP8BCT5JSUQg_3zIad2vp',
+};
 
 export const API = 'https://api.themoviedb.org/3';
 export const IMG = 'https://image.tmdb.org/t/p/';

@@ -35,7 +35,7 @@ function connection(render) {
   };
   const step = (...content) => el('li', {}, ...content);
 
-  return el('details', { open: !auth.isConfigured() },
+  return el('details', { open: false },
     el('summary', { textContent: 'Connect your own Supabase (free)' }),
     el('ol', { className: 'steps' },
       step('Create a project at ', external('https://supabase.com/dashboard', { textContent: 'supabase.com' }), '.'),
