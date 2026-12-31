@@ -5,6 +5,9 @@ import { load, save } from './storage.js';
 const SESSION = 'tvSession';
 const VERIFIER = 'tvPkce';
 
+const changed = () => document.dispatchEvent(new CustomEvent('account'));
+const profile = (user) => ({ id: user.id, email: user.email, avatar: user.user_metadata?.avatar_url || '' });
+
 export function config() {
   const own = load('tvSync', {});
   return own.url && own.anonKey ? { url: own.url, anonKey: own.anonKey } : SYNC_DEFAULT;
@@ -31,6 +34,7 @@ export function saveConfig(url, anonKey) {
   }
   save('tvSync', { url: clean, anonKey: key });
   save(SESSION, null);
+  changed();
 }
 
 export const session = () => {
@@ -60,8 +64,9 @@ function store(data) {
     access_token: data.access_token,
     refresh_token: data.refresh_token,
     expires_at: Date.now() + data.expires_in * 1000,
-    user: { id: data.user.id, email: data.user.email },
+    user: profile(data.user),
   });
+  changed();
 }
 
 const base64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -106,8 +111,18 @@ export function accessToken() {
   return navigator.locks ? navigator.locks.request('tv-session', refresh) : refresh();
 }
 
+// Sessions saved before the picture was kept are filled in once.
+export async function loadProfile() {
+  const current = session();
+  if (!current || current.user.avatar !== undefined) return;
+  const user = await api('/auth/v1/user', { method: 'GET', token: await accessToken() });
+  save(SESSION, { ...session(), user: profile(user) });
+  changed();
+}
+
 export async function signOut() {
   const current = session();
   save(SESSION, null);
+  changed();
   if (current) await api('/auth/v1/logout?scope=local', { token: current.access_token }).catch((e) => console.debug('sign out failed', e));
 }

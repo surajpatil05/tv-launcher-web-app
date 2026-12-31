@@ -23,12 +23,12 @@ Brave Shields blocks many web ads and trackers, so opening titles and trailers i
 ## Features
 - "Featured for you" carousel of the latest movies across platforms, advancing every 3 seconds.
 - Upcoming trailers with muted preview; tap to open on YouTube.
-- Hover or focus a poster for a muted trailer with unmute. Click the video for YouTube, the poster for the platform. On touch screens use the play button on the poster.
+- Hover, tap or click a poster for a popup with a muted trailer, platform buttons and library actions.
 - TV-style layout: platform tabs, app tiles, full-width hero, clock and full screen.
 - New releases per platform: movies from the last 90 days, series with episodes aired in the last 30 days.
 - Top 10, movie and series rows with platform, language, genre and year filters.
 - Optional "Mature Audience · 18+" row (erotic-tagged titles) at the end of Home. Off by default, switched on in Settings.
-- Voice search. Uses the browser's speech service, or an on-device Whisper model where there is none (Brave).
+- Voice search through the browser's speech service. Works in Chrome, Edge and Safari, not in Brave.
 - Search, details page (cast, rating, seasons, trailer, More like this).
 - Queued (with Up next), Currently watching, Watched, Lists and Recently opened.
 - Lists with cover collage, add titles inside a list, one-tap film series import.
@@ -65,7 +65,7 @@ Open your site, click the gear (**Settings**), paste the value under **TMDB acco
 The key is stored only in your browser, so enter it once per device. Never commit it or add it to the code.
 
 ### Voice search
-No key or setup is needed. Allow microphone access when asked. In browsers without a speech service the first use downloads a Whisper model, which is then cached.
+No key or setup is needed. Allow microphone access when asked. It uses the browser's speech service, so it does not work in Brave.
 
 ## Run locally
 ```
@@ -100,7 +100,8 @@ Row level security keeps each account's data private. Never commit the Google cl
 | `js/tmdb.js` | TMDB requests, cached |
 | `js/store.js`, `storage.js` | Saved data and merge rules |
 | `js/auth.js`, `sync.js`, `cloud.js` | Google sign-in, sync, its settings |
-| `js/voice.js`, `whisper.js`, `whisper.worker.js` | Voice search |
+| `js/voice.js` | Voice search |
+| `js/profile.js` | Profile picture |
 | `js/player.js`, `preview.js` | Trailer player and hover preview |
 | `js/config.js`, `ui.js`, `remote.js` | Platforms, shared UI, arrow keys |
 

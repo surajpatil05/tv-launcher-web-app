@@ -63,7 +63,9 @@ export function toast(message, tab) {
 }
 
 export function dialog(className, ...children) {
-  const node = el('dialog', { className }, button('\u2715', () => node.close(), { className: 'close', ariaLabel: 'Close' }), ...children);
+  const head = el('div', { className: 'dialog-head' });
+  const node = el('dialog', { className }, head, ...children);
+  head.append(button('\u2715', () => node.close(), { className: 'close', ariaLabel: 'Close' }));
   node.onclose = () => node.remove();
   document.body.append(node);
   node.showModal();
@@ -96,26 +98,42 @@ function watched(item) {
   return toast('Marked as watched', 'watched');
 }
 
+const svg = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+const ICONS = {
+  heart: svg('<path d="M12 20.3 4.6 13C2.5 10.9 2.5 7.6 4.5 5.6s5.2-2 7.2 0l.3.3.3-.3c2-2 5.2-2 7.2 0s2 5.300-.1 7.400z"/>'),
+  eye: svg('<path d="M2 12s3.5-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  seen: svg('<path d="m5 12.500 4.500 4.500L19 7.500"/>'),
+  info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.1"/>'),
+};
+
+const iconButton = (name, text, onclick, props = {}) => {
+  const node = button('', onclick, { className: `icon ${name}`, ...props });
+  node.innerHTML = `${ICONS[name]}<span>${text}</span>`;
+  return node;
+};
+
 export function paint(node) {
   const status = store.statusOf(node.item);
-  const set = (selector, on, text, label) => {
+  const set = (selector, on, label) => {
     const b = node.querySelector(selector);
     b.ariaPressed = String(on);
-    b.textContent = text;
     b.title = label;
     b.ariaLabel = `${label}: ${node.item.title}`;
   };
   node.classList.toggle('is-watched', status === 'watched');
-  set('.heart', !!status, status ? '\u2665' : '\u2661', status === 'queued' ? 'Remove from queue' : 'Add to queue');
-  set('.eye', status === 'watching', '\u25c9', status === 'watching' ? 'Stop watching' : 'Currently watching');
-  set('.seen', status === 'watched', '\u2713', status === 'watched' ? 'Mark as not watched' : 'Mark as watched');
+  set('.heart', !!status, status === 'queued' ? 'Remove from queue' : 'Add to queue');
+  set('.eye', status === 'watching', status === 'watching' ? 'Stop watching' : 'Currently watching');
+  set('.seen', status === 'watched', status === 'watched' ? 'Mark as not watched' : 'Mark as watched');
 }
 
 export const actionButtons = (item) => [
-  button('', () => toggleQueue(item), { className: 'icon heart' }),
-  button('', () => toggleWatching(item), { className: 'icon eye' }),
-  button('', () => watched(item), { className: 'icon seen' }),
+  iconButton('heart', 'Watchlist', () => toggleQueue(item)),
+  iconButton('eye', 'Watching', () => toggleWatching(item)),
+  iconButton('seen', 'Watched', () => watched(item)),
 ];
+
+export const infoButton = (item, onclick) =>
+  iconButton('info', 'Details', onclick, { title: 'Details', ariaLabel: `Details: ${item.title}` });
 
 export const showDetails = (item) => openDetails(item);
 
@@ -126,17 +144,18 @@ let peek = () => {};
 export const onPeek = (fn) => { peek = fn; };
 export const onCard = (fn) => { decorate = fn; };
 
-export function card(item, { actions = [], service } = {}) {
-  const open = () => addRecent(item);
-  const art = external(hrefFor(item, service), { className: 'art', onclick: open }, image(item.poster, 'w342', item.title));
-  const title = external(hrefFor(item, service), { className: 'title', textContent: item.title, onclick: open });
+export function card(item, { actions = [] , service } = {}) {
+  let node;
+  const open = () => peek(node);
+  const art = button('', open, { className: 'art', ariaLabel: `Open ${item.title}` });
+  art.append(image(item.poster, 'w342', item.title));
+  const title = button(item.title, open, { className: 'title' });
   const meta = [item.mediaType === 'tv' ? 'Series' : 'Movie', item.language?.toUpperCase(), item.date?.slice(0, 4),
     item.rating ? `\u2605 ${item.rating.toFixed(1)}` : ''].filter(Boolean).join(' \u00b7 ');
-  const node = el('article', { className: 'card' },
+  node = el('article', { className: 'card' },
     el('div', { className: 'frame' }, art, badges(item, 2),
       el('div', { className: 'icons' }, ...actionButtons(item),
-        button('i', () => openDetails(item), { className: 'icon info', title: 'Details', ariaLabel: `Details: ${item.title}` })),
-      button('\u25b6', () => peek(node), { className: 'icon peek', ariaLabel: `Preview trailer: ${item.title}` })),
+        infoButton(item, () => openDetails(item)))),
     title, el('p', { className: 'meta', textContent: meta }), ...actions);
   node.item = item;
   node.service = service;

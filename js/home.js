@@ -54,6 +54,7 @@ async function renderFilters() {
   const names = [...new Set(ok(lists).map((g) => g.name))].sort();
   const thisYear = new Date().getFullYear();
   $('filters').replaceChildren(
+    el('h2', { textContent: 'Browse' }),
     select('language', 'All languages', LANGUAGES),
     select('genre', 'All genres', names.map((n) => [n, n])),
     select('year', 'All years', Array.from({ length: 30 }, (_, i) => [String(thisYear - i), String(thisYear - i)])));

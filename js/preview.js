@@ -1,7 +1,7 @@
 // Netflix-style expanded card: trailer, platform button and library actions.
 import { trailersFor } from './tmdb.js';
 import { settings, addRecent } from './storage.js';
-import { el, button, external, services, hrefFor, badges, actionButtons, paint, showDetails } from './ui.js';
+import { el, button, external, services, hrefFor, actionButtons, infoButton, paint, showDetails } from './ui.js';
 import { createPlayer, announce, onOtherPlayer } from './player.js';
 
 const DELAY = 550;
@@ -33,18 +33,18 @@ export async function openPreview(card) {
   anchor = card;
   const mine = ticket;
   const { item } = card;
-  const service = card.service || services(item)[0];
+  // The platform of the row the card came from is listed first.
+  const platforms = [...new Set([card.service, ...services(item)].filter(Boolean))];
   const screen = el('div', { className: 'screen' });
   if (item.backdrop) screen.style.backgroundImage = `url(https://image.tmdb.org/t/p/w780${item.backdrop})`;
   const controls = el('div', { className: 'preview-actions' }, ...actionButtons(item),
-    button('i', () => { closePreview(); showDetails(item); }, { className: 'icon info', ariaLabel: `Details: ${item.title}` }));
+    infoButton(item, () => { closePreview(); showDetails(item); }));
   const node = el('div', { className: 'preview' },
     screen,
     el('div', { className: 'preview-body' },
       el('strong', { textContent: item.title }),
-      badges(item),
-      external(hrefFor(item, service), { className: 'btn solid', onclick: () => addRecent(item),
-        textContent: service ? `Watch on ${service.label}` : 'Find where to watch' }),
+      ...(platforms.length ? platforms : [null]).map((s) => external(hrefFor(item, s), { className: 'btn solid', onclick: () => addRecent(item),
+        textContent: s ? `Watch on ${s.label}` : 'Find where to watch' })),
       controls),
     button('\u2715', closePreview, { className: 'icon dismiss', ariaLabel: 'Close preview' }));
   node.item = item;
@@ -73,7 +73,7 @@ export async function openPreview(card) {
   }
 }
 
-// Mouse hover or keyboard focus opens the preview; touch screens use the play button.
+// Mouse hover or keyboard focus opens the preview; a tap or click on the card opens it at once.
 export function attachPreview(card) {
   const later = () => { anchor = card; clearTimeout(pending); pending = setTimeout(() => openPreview(card), DELAY); };
   card.onpointerenter = (e) => { if (e.pointerType === 'mouse') later(); };
@@ -84,6 +84,8 @@ export function attachPreview(card) {
 }
 
 onOtherPlayer('preview', closePreview);
+// A press outside the popup dismisses it.
+document.addEventListener('pointerdown', (e) => { if (panel && !panel.contains(e.target)) closePreview(); });
 // Only scrolls that move the card count; the auto-advancing carousel must not close it.
 window.addEventListener('scroll', (e) => {
   if (anchor && (e.target === document || e.target.contains?.(anchor))) closePreview();

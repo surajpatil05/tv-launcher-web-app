@@ -11,6 +11,7 @@ import { showDetails } from './details.js';
 import { showSettings } from './settings.js';
 import { enableRemoteKeys } from './remote.js';
 import { startSync } from './sync.js';
+import { watchProfile } from './profile.js';
 
 let view = 'home';
 
@@ -84,6 +85,7 @@ tabs();
 tick();
 setInterval(tick, 15000);
 setupSearch();
+watchProfile();
 enableRemoteKeys();
 updateCount();
 renderCurrent();

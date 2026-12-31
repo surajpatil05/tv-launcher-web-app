@@ -17,10 +17,13 @@ export function renderTrailers(host, items) {
 
   const play = (tile) => {
     if (playing === tile) return;
-    playing?.querySelector('.player')?.remove();
+    playing?.querySelectorAll('.player, .sound').forEach((n) => n.remove());
     playing = tile;
     if (tile && settings().autoplay && !document.querySelector('.preview, .is-playing')) {
-      tile.querySelector('.screen').append(createPlayer(tile.video, tile.ariaLabel, { link: false }).node);
+      const player = createPlayer(tile.video, tile.name, { link: false });
+      // The overlay link stays above the video so a tap still opens YouTube.
+      tile.querySelector('.open').before(player.node);
+      tile.querySelector('.screen').append(player.sound);
       announce('trailers');
     }
   };
@@ -30,12 +33,14 @@ export function renderTrailers(host, items) {
   const tiles = items.map((item) => {
     const screen = el('div', { className: 'screen' }, thumb(item.video));
     const date = item.date ? new Date(`${item.date}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-    const tile = external(`https://www.youtube.com/watch?v=${encodeURIComponent(item.video)}`,
-      { className: 'trailer', ariaLabel: `Watch trailer: ${item.title}` },
-      screen, el('strong', { textContent: item.title }), el('span', { textContent: date }));
+    const url = `https://www.youtube.com/watch?v=${encodeURIComponent(item.video)}`;
+    screen.append(external(url, { className: 'open', ariaLabel: `Watch trailer: ${item.title}` }));
+    const tile = el('div', { className: 'trailer' }, screen,
+      external(url, { className: 'title', textContent: item.title }), el('span', { textContent: date }));
+    tile.name = item.title;
     tile.video = item.video;
     tile.onmouseenter = () => play(tile);
-    tile.onfocus = () => play(tile);
+    tile.onfocusin = () => play(tile);
     return tile;
   });
 

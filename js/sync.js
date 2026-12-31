@@ -1,5 +1,5 @@
 // Automatic two-way sync of the library (see supabase/schema.sql).
-import { accessToken, api, completeSignIn, isConfigured, session, signOut } from './auth.js';
+import { accessToken, api, completeSignIn, isConfigured, loadProfile, session, signOut } from './auth.js';
 import { load, save } from './storage.js';
 import * as store from './store.js';
 import { toast } from './ui.js';
@@ -89,4 +89,5 @@ export async function startSync() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(); });
   window.addEventListener('online', schedule);
   await syncNow();
+  await loadProfile().catch((e) => console.debug('profile load failed', e));
 }

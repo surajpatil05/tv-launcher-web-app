@@ -61,7 +61,7 @@ export function showSettings(reload) {
     el('span', {}, el('strong', { textContent: label }), el('small', { textContent: hint })), control);
 
   const cloud = cloudGroup();
-  const node = dialog('settings', el('h2', { textContent: 'Settings' }),
+  const node = dialog('settings',
     group('Your platforms', el('div', { className: 'pills' }, ...platforms)),
     group('Playback and discovery',
       setting('Default language', 'Used on the home screen', language),
@@ -74,8 +74,9 @@ export function showSettings(reload) {
     cloud,
     el('div', { className: 'tip' },
       el('strong', { textContent: 'Recommended browser: Brave' }),
-      el('p', { textContent: 'Brave Shields blocks many ads and trackers. Ads built into a video stream can still appear.' }),
+      el('p', { textContent: 'Brave Shields blocks many ads and trackers. Ads built into a video stream can still appear. Voice search does not work in Brave.' }),
       external('https://brave.com/download/', { textContent: 'Get Brave' })));
+  node.querySelector('.dialog-head').prepend(el('h2', { textContent: 'Settings' }));
   node.onclose = () => {
     node.remove();
     cloud.dispose();

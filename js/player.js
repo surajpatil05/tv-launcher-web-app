@@ -49,7 +49,7 @@ export function createPlayer(videos, title, { link = true } = {}) {
     if (muted) player.mute();
     else player.unMute();
     show();
-  }, { className: 'sound' });
+  }, { className: 'sound', hidden: true });
 
   function show() {
     const { icon, label } = STATES[muted ? 'muted' : 'loud'];
@@ -90,6 +90,7 @@ export function createPlayer(videos, title, { link = true } = {}) {
             started = true;
             clearTimeout(watchdog);
             status.hidden = true;
+            sound.hidden = false;
           }
           if (data === YT.PlayerState.ENDED) target.playVideo();
         },
